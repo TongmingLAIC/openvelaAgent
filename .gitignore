@@ -1,0 +1,35 @@
+# Credentials: keep local, never commit
+agent_secrets.h
+*secret*.h
+!agent_secrets.h.example
+*.pem
+demo/agent_ui/sign/
+*.key
+.env*
+
+# Build output
+build/
+cmake_out/
+*.o
+*.a
+*.su
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+
+# Runtime data and logs
+data/
+*.log
+results/
+
+# Quick app tooling
+node_modules/
+demo/agent_ui/dist/
+demo/agent_ui/build/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

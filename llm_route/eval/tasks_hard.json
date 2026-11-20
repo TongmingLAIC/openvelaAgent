@@ -1,0 +1,23 @@
+[
+  {"id": "warmer_diff", "kind": "reason",
+   "prompt": "Tomorrow, which city is warmer, Beijing or Shanghai, and by how many degrees Celsius?",
+   "expect": [["上海", "shanghai"], ["9"]]},
+  {"id": "budget_headcount", "kind": "reason",
+   "prompt": "Our offsite budget is in my notes. If each person costs 37 US dollars, how many people can we fully afford?",
+   "expect": [["18"]]},
+  {"id": "steps_avg", "kind": "reason",
+   "prompt": "What was my average daily step count from Nov 13 to Nov 18 this year, inclusive?",
+   "expect": [["7733", "7,733", "7732.8", "7,732.8"]]},
+  {"id": "alarm_before_meeting", "kind": "reason",
+   "prompt": "Look up what time yesterday's meeting was held, and set an alarm 45 minutes before that time labelled prep.",
+   "expect": [], "state": "alarm=09:15"},
+  {"id": "contact_139", "kind": "reason",
+   "prompt": "Between Zhang Wei and Li Na, whose phone number starts with 139?",
+   "expect": [["li na", "李娜"]]},
+  {"id": "budget_pct", "kind": "reason",
+   "prompt": "What is 15% of the offsite budget, in US dollars rounded to the cent?",
+   "expect": [["100.00", "100"]]},
+  {"id": "meeting_weather", "kind": "reason",
+   "prompt": "What was the weather in Beijing on the day of my last meeting?",
+   "expect": [["晴", "sunny", "clear"], ["11-18", "18"]]}
+]

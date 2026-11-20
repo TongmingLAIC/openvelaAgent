@@ -1,0 +1,1198 @@
+<!--
+  Copyright (C) 2026 Xiaomi Corporation
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="phone_agent-page flex_center">
+    <div class="preload_container">
+      <image class="img_hidden" src="{{$item.src}}" for="waveFrames"></image>
+    </div>
+    <div class="auth_checking flex_center" if="{{!hasConnected && !errorType}}">
+      <image src="/common/images/loading_grey.png" class="loading loading_grey"></image>
+      <text class="text_auth_checking">正在校验使用资格...</text>
+    </div>
+    <stack class="content_wrapper" else>
+      <div class="content {{errorType > 0 ? 'opacity_0' : ''}}">
+        <div class="sample_area" if="{{conversationList.length === 0 && canRecord}}">
+          <image class="title" src="/common/images/title.png" if="{{showTitle}}"></image>
+          <div class="sample_list">
+            <div class="sample_row" for="{{samples}}">
+              <div class="sample flex_center" for="{{$item}}" @click="quickQuery($item.text, $item.page, $item.task)">
+                <text class="sample_text">{{$item.label}}</text>
+              </div>
+            </div>
+          </div>
+        </div>
+        <stack class="conversation_area" else>
+          <scroll id="scroll" class="conversation_list {{isRecording ? 'opacity_0' : ''}}" scroll-y="true" bounces="true">
+            <div class="conversation-item {{$item.role === 'user' ? 'flex_right' : ''}}" for="{{conversationList}}">
+              <div class="conversation_user conversation" if="{{$item.role === 'user'}}">
+                <text class="text_conversation">{{$item.content}}</text>
+              </div>
+              <block else>
+                <image src="/common/images/icon_phone_agent.png" class="icon_phone_agent"></image>
+                <div class="conversation_phone_agent conversation">
+                  <text class="text_conversation">{{$item.content}}</text>
+                </div>
+              </block>
+            </div>
+            <div class="conversation-item flex_right" if="{{isRecognizing}}">
+              <div class="conversation_recognizing conversation flex_center">
+                <text class="text_recognizing">识别中...</text>
+                <image src="/common/images/loading_white.png" class="loading loading_white"></image>
+              </div>
+            </div>
+            <div class="conversation-item" elif="{{isThinking}}">
+              <image src="/common/images/icon_phone_agent.png" class="icon_phone_agent"></image>
+              <div class="conversation_thinking conversation flex_center">
+                <image-animator class="img_thinking" id="thinking" images="{{thinkingFrames}}" duration="48ms"></image-animator>
+              </div>
+            </div>
+          </scroll>
+          <image src="/common/images/bg_mask_top.png" class="mask_top"></image>
+          <image src="/common/images/bg_mask_bottom.png" class="mask_bottom"></image>
+          <div class="btn_pill btn_home flex_center" if="{{!isRecording}}" @click="goHome">
+            <text class="text_pill">首页</text>
+          </div>
+          <div class="btn_pill btn_skills flex_center" if="{{!isRecording}}" @click="openSkills">
+            <text class="text_pill">技能</text>
+          </div>
+          <div class="btn_stop flex_center" if="{{musicPlaying && !isRecording}}" @click="stopMusic">
+            <text class="text_pill">停止播放</text>
+          </div>
+        </stack>
+        <div class="recording_area {{isRecording ? 'shown' : 'hidden'}}">
+          <text class="text_listening">聆听中...</text>
+          <image-animator class="voice_wave" id="wave" images="{{waveFrames}}" duration="40ms"></image-animator>
+          <text class="tip_recording">发言时长30s，超时自动结束</text>
+        </div>
+        <div class="flex_center btn_bottom {{!canRecord ? 'btn_grey' : 'btn_record'}}"
+          @touchstart="handleTouchstart"
+          @touchend="handleTouchend">
+          <image class="icon_mic" src="/common/images/icon_mic_{{isRecognizing || isThinking ? 'grey': 'white'}}.png"></image>
+          <text class="text_recording {{isRecognizing || isThinking ? 'text_grey' : ''}}">{{isRecording ? '松开结束' : '按住说话'}}</text>
+        </div>
+      </div>
+      <div class="error_area full_screen  {{errorType > 0 ? 'shown' : 'hidden'}}">
+        <div class="retry_area flex_center full_screen" if="{{retryLoading}}">
+          <image src="/common/images/loading_grey.png" class="loading loading_grey"></image>
+          <text class="text_auth_checking">请稍等...</text>
+        </div>
+        <div class="error_wrapper full_screen {{errorType === 1 ? 'beta_error' : 'flex_center'}}" else>
+          <image src="/common/images/icon_error.png" class="icon_error"></image>
+          <text class="text_error">{{errorMap[errorType]}}</text>
+          <div class="button_area">
+            <input type="button" class="btn_error btn_grey" value="稍后重试" @click="handleRetry"></input>
+            <input type="button" class="btn_error btn_grey btn_reason" value="查看原因" @click="checkReason" if="{{errorType === 1}}"></input>
+          </div>
+          <!-- <div class="btn_bottom btn_grey flex_center">
+            <text class="text_white" @click="handleRetry">稍后重试</text>
+          </div> -->
+        </div>
+      </div>
+      <scroll class="beta_panel" scroll-y="true" if="{{showReason}}">
+        <text class="title_beta">无法连接服务</text>
+        <text class="text_beta">1.检查手表与手机蓝牙连接</text>
+        <text class="text_beta">2.未安装/启动手机端app</text>
+        <text class="text_beta">3.未在使用名单中，扫描下方二维码申请</text>
+        <div class="qrcode_area">
+          <qrcode value="{{betaLink}}" style="color: #000000;" class="qrcode"></qrcode>
+          <text class="text_qrcode">申请使用二维码</text>
+        </div>
+        <div class="btn_wrapper">
+          <input type="button" class="btn_error btn_grey" value="返回重试" @click="handleRetry"></input>
+        </div>
+      </scroll>
+    </stack>
+    <!-- <div class="recording_area {{isRecording ? 'translate_y_0' : ''}}">
+      <text class="text_listening">聆听中...</text>
+      <image-animator class="voice_wave" id="wave" images="{{waveFrames}}" duration="40ms"></image-animator>
+      <text class="tip_recording">发言时长30s，超时自动结束</text>
+    </div> -->
+  </div>
+</template>
+
+<script>
+import device from '@system.device'
+import file from '@system.file'
+import record from '@system.record'
+import prompt from '@system.prompt'
+import router from '@system.router'
+import brightness from '@system.brightness'
+import watch_agent from '@system.watch_agent'
+import LyraStreamClient, { PhoneAgentProtocol, PhoneAgentType } from '../../common/scripts/lyra_stream'
+
+import { promisify, xorEncode, xorDecode } from '../../common/scripts/index'
+const getDeviceId = promisify(device, 'getDeviceId')
+
+// Feedback page shown as a QR code; replace with your own.
+const betaLink = 'https://example.com/feedback'
+
+// record 参数相关
+const AUDIO_FORMAT = 'pcm'
+const AUDIO_FRAME_SIZE = 1920
+const AUDIO_SAMPLE_RATE = 16000
+// 本地记录最大对话轮次
+const MAX_CONVERSATION_COUNT = 15
+// 最大音频时长
+const MAX_RECORDING_DURATION = 30
+// 最小音频时长
+const MIN_RECORDING_DURATION = 0.5
+// ASR 超时时间
+const ASR_TIMEOUT_DURATION = 15
+// Agent 回复超时时间
+const PHONE_MARK = '[[phone]]'
+// Routes the query to the phone's main agent (expert mode) instead of the watch sub agent.
+const EXPERT_MARK = '[[expert]]'
+const AGENT_TIMEOUT_DURATION = 60 * 5
+const ASR_RETRY_TIMEOUT_DURATION = 0.3
+// 对话内容本地存储路径
+const CONVERSATION_FILE_URI = 'internal://files/phone_agent_conversation_list.txt'
+// 错误类型
+const PhoneAgentErrorType = {
+  NETWORK_DISCONNECTED: 1,   // 连接异常，请重试
+  ASR_FAILED: 2,             // 语音处理失败
+  PROCESS_TIMEOUT: 3,        // 处理超时
+  AUDIO_TOO_SHORT: 4,        // 录音时长过短
+  // NOT_IN_WHITELIST: 5,       // 暂未进入使用名单
+  PROCESS_FAILED: 6,         // 处理失败，请重试
+  // AUTH_TIMEOUT: 7,           // 校验超时，请重试
+}
+
+const waveFrames = Array.from({ length: 25 }, (v, i) => {
+  return { src: `/common/images/wave/wave_${i}.png` }
+})
+const thinkingFrames = Array.from({ length: 25 }, (v, i) => {
+  return { src: `/common/images/thinking/thinking_${i}.png` }
+})
+
+let deviceId = ''
+// scroll滚动的计时timer
+let scrollTimer = 0
+// scrollToBottom 节流标志
+let scrollPending = false
+// 录音计时
+let recordingTimer = 0
+let startRecordingTime = 0
+// 录音时长过短标志
+let tooShort = false
+let retryTimer = 0
+// 是否已发送过首帧
+let chunkSent = false
+// 是否有delta回复
+let hasAgentDelta = false
+// onframerecorded 回调统计
+let frameCount = 0
+let lastFrameTime = 0
+// ASR 超时计时
+let asrTimer = 0
+const clearAsrTimer = () => {
+  if (asrTimer) { clearTimeout(asrTimer); asrTimer = 0 }
+}
+// Agent 回复超时计时
+let agentTimer = 0
+const clearAgentTimer = () => {
+  if (agentTimer) { clearTimeout(agentTimer); agentTimer = 0 }
+}
+// LyraStream 客户端
+let streamClient = null
+let musicTimer = 0
+// watch_agent.ask 无法取消，超时后用序号丢弃迟到的回复
+let askSeq = 0
+const TAG = '[phone_agent_page]'
+const DEBUG = true
+const log = (...args) => DEBUG && console.log(TAG, ...args)
+
+const keepScreenOn = function (value = true) {
+  brightness.setKeepScreenOn({
+    keepScreenOn: value,
+    success: () => {
+      log('brightness.setKeepScreenOn success, value=' + value)
+    },
+    fail: (data, code) => {
+      log('brightness.setKeepScreenOn fail, code=' + code + ' msg=' + data)
+    }
+  })
+}
+
+export default {
+  private: {
+    isRecording: false,
+    isAnswering: false,
+    isThinking: false,
+    isRecognizing: false,
+    hasConnected: false,
+    retryLoading: false,
+    showReason: false,
+    errorType: 0,
+    waveFrames,
+    thinkingFrames,
+    betaLink,
+    pendingTask: '',
+    samples: [
+      [
+        { label: '查压力', text: '我现在压力大吗' },
+        { label: '专注', text: '开始专注25分钟' }
+      ],
+      [
+        { label: '打车', task: 'taxi' },
+        { label: '技能', page: '/pages/skills' }
+      ]
+    ],
+    errorMap: {
+      [PhoneAgentErrorType.NETWORK_DISCONNECTED]: '请检查手机蓝牙连接与手机端助手服务',
+      [PhoneAgentErrorType.ASR_FAILED]: '语音处理失败，请重试',
+      [PhoneAgentErrorType.PROCESS_TIMEOUT]: '处理超时，请重试',
+      [PhoneAgentErrorType.AUDIO_TOO_SHORT]: '录音时长过短，请重试',
+      // [PhoneAgentErrorType.NOT_IN_WHITELIST]: '暂未进入使用名单，敬请期待',
+      [PhoneAgentErrorType.PROCESS_FAILED]: '处理失败，请重试',
+      // [PhoneAgentErrorType.AUTH_TIMEOUT]: '校验超时，请重试',
+    },
+    conversationList: [],
+    musicPlaying: false
+  },
+  computed: {
+    showTitle () {
+      return !this.isRecording && this.conversationList.length === 0
+    },
+    canRecord () {
+      return !(this.isRecording || this.isRecognizing || this.isThinking || this.isAnswering)
+    }
+  },
+  watchRecognizing (oldV, newV) {
+    if (newV) {
+      this.scrollToBottom()
+    }
+  },
+  watchThinking (oldV, newV) {
+    if (newV) {
+      this.scrollToBottom()
+      // this.$nextTick(() => {
+      //   this.$element('thinking') && this.$element('thinking').start()
+      // })
+    }
+  },
+  watchRecording (oldV, newV) {
+    log('isRecording change')
+  },
+  async onInit () {
+    try {
+      const res = await getDeviceId()
+      deviceId = res.deviceId
+      log('deviceid: ', deviceId)
+    } catch (error) {
+      log('getDeviceId error: ', error)
+      if (error.code === 400) {
+        this.$app.exit()
+        return
+      }
+    }
+    // log('call recordTest')
+    // record.start({
+    //   success: (data) => {
+    //     log('recordTest start success: ' + data.uri)
+    //     record.stop()
+    //   },
+    //   fail: (data, code) => {
+    //     log('recordTest start fail, code=' + code + ' msg=' + data)
+    //     if (code === 400) {
+    //       record.stop()
+    //       this.$app.exit()
+    //       return
+    //     }
+    //   }
+    // })
+    keepScreenOn(true)
+    this.conversationList = await this.getConversationHistory()
+    this.scrollToBottom()
+    this.$watch('isRecognizing', 'watchRecognizing')
+    this.$watch('isThinking', 'watchThinking')
+    this.$watch('isRecording', 'watchRecording')
+    streamClient = new LyraStreamClient()
+    streamClient.setListener({
+      onConnected: (connection) => {
+        log('LyraStream connected, connId=' + connection.getConnectionId())
+        this.hasConnected = true
+        this.scrollToBottom()
+        this.errorType = 0
+      },
+      onDataReceived: (connection, payload) => {
+        const msg = PhoneAgentProtocol.decode(payload)
+        if (!msg) return
+        switch (msg.type) {
+          case PhoneAgentType.ASR_FINAL:
+            hasAgentDelta = false
+            log('ASR_FINAL: ' + msg.text)
+            clearAsrTimer()
+            this.isRecognizing = false
+            if (!msg.text || !msg.text.trim()) break
+            this.isThinking = true
+            this.conversationList = [...this.conversationList, { role: 'user', content: msg.text }]
+            this.scrollToBottom()
+            this.handleQuery(msg.text)
+            this.setAgentTimer()
+            break
+          case PhoneAgentType.ASR_ERROR:
+            // 手机端 ASR 会话在识别完成约 20s 后会空闲超时并上报错误，此时并没有识别在进行
+            if (!this.isRecognizing && !this.isRecording) {
+              log('ASR_ERROR ignored (idle): ' + msg.error)
+              break
+            }
+            clearAsrTimer()
+            this.resetProcessing()
+            log('ASR_ERROR: ' + msg.error)
+            this.errorType = PhoneAgentErrorType.ASR_FAILED
+            break
+          case PhoneAgentType.AGENT_DELTA:
+            hasAgentDelta = true
+            clearAgentTimer()
+            this.isThinking = false
+            this.isAnswering = true
+            log('PhoneAgentType.AGENT_DELTA: ', msg.delta)
+            if (this.conversationList.length > 0 && this.conversationList[this.conversationList.length - 1].role === 'phone_agent') {
+              this.conversationList[this.conversationList.length - 1].content += msg.delta
+            } else {
+              this.conversationList = [...this.conversationList, { role: 'phone_agent', content: msg.delta }]
+            }
+            this.scrollToBottom()
+            break
+          case PhoneAgentType.AGENT_COMPLETE:
+            clearAgentTimer()
+            this.isThinking = false
+            this.isAnswering = false
+            log('PhoneAgentType.AGENT_COMPLETE: ', msg.text)
+            if (!hasAgentDelta && msg.text) {
+              let content = ''
+              try {
+                content = JSON.parse(msg.text).text
+              } catch (e) {}
+              if (!content) {
+                content = msg.text.charAt(0) === '{' ? '' : msg.text
+              }
+              if (content.length === 0) {
+                prompt.showToast({ message: '任务执行结束', duration: 2000 })
+              } else {
+                this.conversationList = [...this.conversationList, { role: 'phone_agent', content }]
+              }
+              this.scrollToBottom()
+            }
+            if (this.conversationList.length > MAX_CONVERSATION_COUNT * 2) {
+              this.conversationList = this.conversationList.slice(-MAX_CONVERSATION_COUNT * 2)
+            }
+            this.setConversationHistory()
+            break
+          case PhoneAgentType.AGENT_ERROR:
+            clearAgentTimer()
+            this.resetProcessing()
+            log('AGENT_ERROR: ' + msg.error)
+            this.errorType = PhoneAgentErrorType.PROCESS_FAILED
+            break
+          case PhoneAgentType.ERROR:
+            clearAsrTimer()
+            clearAgentTimer()
+            this.stopRecording()
+            this.resetProcessing()
+            log('ERROR: ' + msg.error)
+            this.errorType = PhoneAgentErrorType.PROCESS_FAILED
+            break
+        }
+      },
+      onDisconnected: (connection, reason) => {
+        log('LyraStream disconnected, reason=' + reason)
+        clearAsrTimer()
+        clearAgentTimer()
+        this.stopRecording()
+        this.hasConnected = false
+        this.resetProcessing()
+        this.errorType = PhoneAgentErrorType.NETWORK_DISCONNECTED
+      },
+      onConnectFailed: (reason) => {
+        log('LyraStream connect failed, reason=' + reason)
+        this.hasConnected = false
+        this.errorType = PhoneAgentErrorType.NETWORK_DISCONNECTED
+        // this.errorType = reason === 'rejected' ? PhoneAgentErrorType.NOT_IN_WHITELIST : PhoneAgentErrorType.NETWORK_DISCONNECTED
+      },
+    })
+    streamClient.connect(deviceId)
+
+    record.onframerecorded = (res) => {
+      const now = Date.now()
+      frameCount++
+      const interval = lastFrameTime ? now - lastFrameTime : 0
+      lastFrameTime = now
+      log(`record.onframerecorded #${frameCount} isLastFrame=${res.isLastFrame} frameBuffer.length=${res.frameBuffer.length} interval=${interval}ms tooShort=${tooShort} isRecording=${this.isRecording}`)
+      if ((!this.isRecording || tooShort) && !res.isLastFrame) {
+        this.stopRecording()
+        return
+      }
+      if (streamClient && streamClient.isConnected()) {
+        if (res.isLastFrame) {
+          if (chunkSent) {
+            streamClient.send(PhoneAgentProtocol.encode({ type: PhoneAgentType.ASR_AUDIO_END }))
+          }
+        } else {
+          streamClient.send(PhoneAgentProtocol.encode({ type: PhoneAgentType.ASR_AUDIO_CHUNK, audio: res.frameBuffer }))
+          chunkSent = true
+        }
+      }
+    }
+  },
+  onShow () {
+    keepScreenOn(true)
+  },
+  onHide () {
+    keepScreenOn(false)
+  },
+  onDestroy () {
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = 0 }
+    watch_agent.ask({ query: '/music_stop', success: () => {}, fail: () => {} })
+    clearAsrTimer()
+    clearAgentTimer()
+    if (recordingTimer) { clearTimeout(recordingTimer); recordingTimer = 0 }
+    record.stop()
+    if (streamClient) {
+      streamClient.forceClose()
+      streamClient = null
+    }
+  },
+  resetProcessing () {
+    this.isRecognizing = false
+    this.isThinking = false
+    this.isAnswering = false
+    this.retryLoading = false
+  },
+  scrollToBottom () {
+    if (scrollPending) return
+    scrollPending = true
+    this.$nextTick(() => {
+      scrollPending = false
+      const el = this.$element('scroll')
+      if (!el) return
+      el.getScrollRect({
+        success: ({ height }) => {
+          el.scrollTo({
+            top: 120 + height,
+            behavior: 'smooth'
+          })
+        }
+      })
+    })
+  },
+  openSkills () {
+    router.push({ uri: '/pages/skills' })
+  },
+  goHome () {
+    askSeq++
+    clearAgentTimer()
+    this.resetProcessing()
+    this.conversationList = []
+    this.setConversationHistory()
+  },
+  // watch_agent plays independently of this page, so state is polled while a track runs.
+  checkMusic () {
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = 0 }
+    watch_agent.ask({
+      query: '/music_state',
+      success: (res) => {
+        let state = ''
+        try { state = JSON.parse(res && res.reply ? res.reply : '{}').state || '' } catch (e) {}
+        this.musicPlaying = state === 'PLAYING' || state === 'PAUSED'
+        if (this.musicPlaying) {
+          musicTimer = setTimeout(() => this.checkMusic(), 5000)
+        }
+      },
+      fail: () => { this.musicPlaying = false }
+    })
+  },
+  stopMusic () {
+    this.musicPlaying = false
+    if (musicTimer) { clearTimeout(musicTimer); musicTimer = 0 }
+    watch_agent.ask({ query: '/music_stop', success: () => {}, fail: () => {} })
+  },
+  quickQuery (text, page, task) {
+    if (page) {
+      router.push({ uri: page })
+      return
+    }
+    if (task === 'taxi') {
+      this.pendingTask = 'taxi'
+      log('taxi: asking destination')
+      this.conversationList = [...this.conversationList, { role: 'phone_agent', content: '要打车去哪里？按住说出目的地吧' }]
+      this.scrollToBottom()
+      return
+    }
+    if (!text) return
+    this.conversationList = [...this.conversationList, { role: 'user', content: text }]
+    hasAgentDelta = false
+    this.isThinking = true
+    this.scrollToBottom()
+    this.handleQuery(text)
+    this.setAgentTimer()
+  },
+  handleQuery (text) {
+    if (!text) return
+    if (this.pendingTask === 'taxi') {
+      this.pendingTask = ''
+      const dest = text.replace(/^(我要|我想)?(打车)?(去|到)?/, '').replace(/[。！!？?]+$/, '')
+      text = '我要打车去' + dest
+      log('taxi: query rewritten to ' + text)
+    }
+    this.$nextTick(() => {
+      this.$element('thinking') && this.$element('thinking').start()
+    })
+    const seq = ++askSeq
+    log('watch_agent.ask query: ' + text)
+    watch_agent.ask({
+      query: text,
+      success: (res) => {
+        if (seq !== askSeq) return
+        clearAgentTimer()
+        this.isThinking = false
+        this.isAnswering = false
+        const reply = res && res.reply ? res.reply : ''
+        log('watch_agent.ask reply: ' + reply)
+        if (reply.indexOf(PHONE_MARK) === 0) {
+          this.delegateToPhone(reply.slice(PHONE_MARK.length))
+          return
+        }
+        if (reply) {
+          this.conversationList = [...this.conversationList, { role: 'phone_agent', content: reply }]
+        } else {
+          prompt.showToast({ message: '任务执行结束', duration: 2000 })
+        }
+        if (this.conversationList.length > MAX_CONVERSATION_COUNT * 2) {
+          this.conversationList = this.conversationList.slice(-MAX_CONVERSATION_COUNT * 2)
+        }
+        this.scrollToBottom()
+        this.setConversationHistory()
+        musicTimer = setTimeout(() => this.checkMusic(), 0)
+      },
+      fail: (data, code) => {
+        if (seq !== askSeq) return
+        clearAgentTimer()
+        this.resetProcessing()
+        log('watch_agent.ask fail, code=' + code + ' msg=' + data)
+        this.errorType = code === 204 ? PhoneAgentErrorType.PROCESS_TIMEOUT : PhoneAgentErrorType.PROCESS_FAILED
+      }
+    })
+  },
+  // The watch agent marks tasks only the phone can do (e.g. ride hailing);
+  // they go to the phone agent over the Lyra stream, whose
+  // AGENT_DELTA / AGENT_COMPLETE frames are rendered by onDataReceived.
+  delegateToPhone (query) {
+    if (!this.hasConnected || !streamClient) {
+      this.conversationList = [...this.conversationList, { role: 'phone_agent', content: '手机未连接，暂时无法让手机执行' }]
+      this.scrollToBottom()
+      return
+    }
+    log('delegate to phone agent: ' + query)
+    this.conversationList = [...this.conversationList, { role: 'phone_agent', content: '已交给手机执行，请稍候…' }]
+    hasAgentDelta = false
+    this.isThinking = true
+    this.scrollToBottom()
+    streamClient.send(PhoneAgentProtocol.encode({ type: PhoneAgentType.AGENT_QUERY, text: EXPERT_MARK + query }))
+    this.setAgentTimer()
+  },
+  handleRetry () {
+    if (retryTimer) clearTimeout(retryTimer)
+    if (this.errorType === PhoneAgentErrorType.AUDIO_TOO_SHORT) {
+      this.retryLoading = true
+      retryTimer = setTimeout(() => {
+        this.retryHandler()
+        this.retryLoading = false
+      }, ASR_RETRY_TIMEOUT_DURATION * 1000)
+    } else {
+      this.retryHandler()
+    }
+  },
+  retryHandler () {
+    this.errorType = 0
+    this.showReason = false
+    clearAsrTimer()
+    clearAgentTimer()
+    this.stopRecording()
+    tooShort = false
+    this.resetProcessing()
+    this.scrollToBottom()
+    if (!streamClient.isConnected()) {
+      streamClient.connect(deviceId)
+    }
+  },
+  checkReason () {
+    if (this.errorType === PhoneAgentErrorType.NETWORK_DISCONNECTED) {
+      this.showReason = true
+    }
+  },
+  handleExit () {
+    this.$app.exit()
+  },
+  handleTouchstart () {
+    log('handleTouchstart')
+    if (!this.canRecord) return
+    this.startRecording()
+  },
+  handleTouchend () {
+    log('handleTouchend')
+    if (!this.isRecording) return
+    const duration = (Date.now() - startRecordingTime) / 1000
+    startRecordingTime = 0
+    if (duration < MIN_RECORDING_DURATION) {
+      log('recording tooShort: ' + duration + 's')
+      tooShort = true
+      this.errorType = PhoneAgentErrorType.AUDIO_TOO_SHORT
+      this.stopRecording()
+      return
+    }
+    this.stopRecording()
+    clearAsrTimer()
+    this.isRecognizing = true
+    this.scrollToBottom()
+    this.setAsrTimer()
+  },
+  setAsrTimer () {
+    asrTimer = setTimeout(() => {
+      asrTimer = 0
+      log('asr timeout')
+      if (this.isRecognizing) {
+        this.isRecognizing = false
+        this.errorType = PhoneAgentErrorType.ASR_FAILED
+        if (streamClient && streamClient.isConnected()) {
+          log('ASR_CANCEL')
+          streamClient.send(PhoneAgentProtocol.encode({ type: PhoneAgentType.ASR_CANCEL }))
+        }
+      }
+    }, ASR_TIMEOUT_DURATION * 1000)
+  },
+  setAgentTimer () {
+    agentTimer = setTimeout(() => {
+      agentTimer = 0
+      log('agent timeout')
+      if (this.isThinking) {
+        this.isThinking = false
+        this.errorType = PhoneAgentErrorType.PROCESS_TIMEOUT
+        askSeq++
+      }
+    }, AGENT_TIMEOUT_DURATION * 1000)
+  },
+  startRecording () {
+    log('start recording')
+    tooShort = false
+    chunkSent = false
+    frameCount = 0
+    lastFrameTime = 0
+    this.isRecording = true
+    this.$nextTick(() => {
+      this.$element('wave') && this.$element('wave').start()
+    })
+    startRecordingTime = Date.now()
+    if (recordingTimer) clearTimeout(recordingTimer)
+    recordingTimer = setTimeout(() => {
+      log('recording timeout')
+      this.setAsrTimer()
+      this.stopRecording()
+      this.isRecognizing = true
+      prompt.showToast({ message: '语音已自动结束', duration: 2000 })
+    }, MAX_RECORDING_DURATION * 1000)
+    record.start({
+      duration: MAX_RECORDING_DURATION * 1000,
+      format: AUDIO_FORMAT,
+      sampleRate: AUDIO_SAMPLE_RATE,
+      frameSize: AUDIO_FRAME_SIZE,
+      success: () => {},
+      fail: (data, code) => {
+        log(`record.start fail, code = ${code}, errorMsg=${data}`)
+        this.isRecording = false
+        this.resetProcessing()
+        this.errorType = PhoneAgentErrorType.ASR_FAILED
+      }
+    })
+  },
+  stopRecording () {
+    log('stop recording')
+    // this.$element('wave') && this.$element('wave').stop()
+    this.isRecording = false
+    record.stop()
+    if (recordingTimer) {
+      clearTimeout(recordingTimer)
+      recordingTimer = 0
+    }
+  },
+  async getConversationHistory () {
+    return new Promise((resolve) => {
+      file.readText({
+        uri: CONVERSATION_FILE_URI,
+        success: data => {
+          if (data.text) {
+            try {
+              resolve(JSON.parse(xorDecode(data.text, deviceId)))
+            } catch (e) {
+              log('getConversationHistory: parse error')
+              resolve([])
+            }
+          } else {
+            resolve([])
+          }
+        },
+        fail: () => resolve([])
+      })
+    })
+  },
+  setConversationHistory () {
+    file.writeText({
+      uri: CONVERSATION_FILE_URI,
+      text: xorEncode(JSON.stringify(this.conversationList), deviceId),
+      fail: (data, code) => {
+        log(`file.writeText fail, code = ${code}`)
+      }
+    })
+  },
+}
+</script>
+
+<style>
+.phone_agent-page {
+  flex-direction: column;
+  background-image: url("/common/images/bg_phone_agent.png");
+  background-size: 480px;
+  position: relative;
+}
+
+.loading_grey {
+  width: 60px;
+  height: 60px;
+  transform-origin: 30px 30px;
+}
+
+.loading_white {
+  width: 44px;
+  height: 44px;
+  transform-origin: 22px 22px;
+}
+
+.loading {
+  animation-name: rotate;
+  animation-duration: 1000ms;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes rotate {
+   from {
+     transform: rotate(0deg);
+   }
+   to {
+     transform: rotate(360deg);
+   }
+}
+
+.auth_checking {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+}
+
+.text_auth_checking {
+  font-size: 32px;
+  line-height: 42px;
+  color: #999999;
+  margin-top: 20px;
+}
+
+.content_wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  justify-content: center;
+}
+
+.content {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.recording_area {
+  width: 100%;
+  height: 284px;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  top: 0;
+  /* transform: translateY(-284px);
+  background-color: red; */
+}
+
+.translate_y_0 {
+  transform: translateY(0px);
+}
+
+.text_listening {
+  margin-top: 40px;
+  margin-bottom: 45px;
+  color: #ffffff;
+  font-size: 36px;
+  line-height: 48px;
+  font-weight: 380;
+}
+
+.voice_wave {
+  width: 256px;
+  height: 120px;
+}
+
+.tip_recording {
+  font-size: 28px;
+  line-height: 36px;
+  color: #ffffff;
+  opacity: .4;
+}
+
+.conversation_area {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  justify-content: center;
+}
+
+.mask_top, .mask_bottom {
+  width: 100%;
+  height: 84px;
+  position: absolute;
+}
+
+.mask_top {
+  top: 0px;
+}
+
+.btn_pill {
+  position: absolute;
+  top: 24px;
+  width: 100px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.btn_home {
+  left: 130px;
+}
+
+.btn_skills {
+  left: 250px;
+}
+
+.btn_stop {
+  position: absolute;
+  top: 80px;
+  left: 165px;
+  width: 150px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: #e5484d;
+}
+
+.text_pill {
+  font-size: 26px;
+  color: #ffffff;
+}
+
+.mask_bottom {
+  bottom: 0px;
+}
+
+.conversation_list {
+  width: 100%;
+  height: 100%;
+  padding: 90px 40px 136px 24px;
+  flex-direction: column;
+}
+
+.conversation-item {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.conversation {
+  border-radius: 40px;
+  min-height: 108px;
+  max-width: 348px;
+  padding: 16px;
+}
+
+.conversation_user, .conversation_recognizing {
+  background-color: #2B79F5;
+}
+
+.conversation_phone_agent, .conversation_thinking {
+  position: relative;
+  background-color: #222222;
+}
+
+.first_conversation {
+  margin-top: 90px;
+}
+
+.flex_right {
+  justify-content: flex-end;
+}
+
+.flex_center {
+  justify-content: center;
+  align-items: center;
+}
+
+.text_conversation {
+  font-size: 32px;
+  min-width: 108px;
+  line-height: 42px;
+  color: #ffffff;
+}
+
+.icon_phone_agent {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin-right: 8px;
+}
+
+.text_recognizing {
+  font-size: 32px;
+  line-height: 42px;
+  color: #ffffff;
+  margin-right: 12px;
+}
+
+.img_thinking {
+  width: 152px;
+  height: 42px;
+}
+
+.title {
+  width: 252px;
+  height: 48px;
+  object-fit: contain;
+}
+/* .title_1 {
+  width: 108px;
+  height: 48px;
+  object-fit: contain;
+}
+.title_2 {
+  width: 194px;
+  height: 48px;
+  object-fit: contain;
+} */
+
+.sample_area {
+  width: 100%;
+  height: 100%;
+  padding-top: 50px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sample_list {
+  width: 100%;
+  padding: 26px 34px 0px;
+  flex-direction: column;
+}
+
+.sample_row {
+  justify-content: space-around;
+  margin-bottom: 12px;
+}
+
+.sample {
+  width: 200px;
+  height: 96px;
+  background-image: url("/common/images/bg_sample.png");
+  background-size: 200px 96px;
+}
+
+.sample_text {
+  font-size: 32px;
+  line-height: 42px;
+  font-weight: 380;
+  color: #ffffff;
+}
+
+.button_area {
+  flex-direction: column;
+  position: absolute;
+  bottom: 24px;
+  align-items: center;
+}
+
+.btn_error {
+  height: 96px;
+  border-radius: 100px;
+  color: #ffffff;
+}
+
+.btn_bottom {
+  height: 96px;
+  position: absolute;
+  bottom: 24px;
+  border-radius: 100px;
+}
+
+.btn_record {
+  width: 240px;
+  background-color: #277AF7;
+}
+
+.icon_mic {
+  width: 40px;
+  height: 40px;
+  margin-right: 3px;
+}
+
+.btn_grey {
+  width: 256px;
+  background-color: #222222;
+}
+
+.btn_reason {
+  margin-top: 8px;
+}
+
+.text_recording {
+  font-size: 32px;
+  line-height: 42px;
+  color: #ffffff;
+}
+
+.text_grey {
+  color: #666666;
+}
+
+.text_white {
+  color: #ffffff;
+}
+
+.error_area {
+  position: relative;
+}
+
+.error_wrapper {
+  position: relative;
+  flex-direction: column;
+}
+
+.beta_error {
+  align-items: center;
+  padding: 56px 55px 0;
+}
+
+.icon_error {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+}
+
+.text_error {
+  max-width: 370px;
+  text-align: center;
+  font-size: 32px;
+  line-height: 42px;
+  color: #999999;
+}
+
+.opacity_0 {
+  opacity: 0;
+}
+.shown {
+  display: flex;
+}
+.hidden {
+  display: none;
+}
+.full_screen {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.waiting_area {
+  width: 100%;
+  height: 100%;
+}
+.preload_container {
+  width: 256px;
+  height: 120px;
+  position: absolute;
+  left: -10px;
+  top: -90px;
+  opacity: 0.02;
+}
+.img_hidden {
+  width: 256px;
+  height: 120px;
+  position: absolute;
+  top: 0px;
+}
+.retry_area {
+  flex-direction: column;
+}
+
+.beta_panel {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  /* align-items: center; */
+  padding: 42px 36px 24px;
+  background-color: #000000;
+}
+.title_beta {
+  width: 100%;
+  text-align: center;
+  font-size: 36px;
+  line-height: 48px;
+  margin-bottom: 30px;
+  color: #ffffff;
+}
+.text_beta {
+  font-size: 32px;
+  line-height: 42px;
+  color: #dddddd;
+  margin-top: 16px;
+}
+.qrcode_area {
+  width: 100%;
+  margin-top: 32px;
+  margin-bottom: 32px;
+  flex-direction: column;
+  align-items: center;
+}
+.qrcode {
+  width: 240px;
+  height: 240px;
+  margin-bottom: 24px;
+}
+.text_qrcode {
+  font-size: 36px;
+  line-height: 48px;
+  color: #ffffff;
+}
+.btn_wrapper {
+  width: 100%;
+  height: 96px;
+  flex-direction: column;
+  align-items: center;
+}
+</style>

@@ -1,0 +1,113 @@
+#
+# Copyright (C) 2026 Xiaomi Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+config LLM_ROUTE
+	bool "LLM route component (routing + async infer facade)"
+	default n
+	depends on NETUTILS_CJSON
+	select AGENT_OS
+	---help---
+		Standalone LLM routing and inference component. Provides a
+		handle-based async infer(request, budget) -> stream facade.
+		Backends and the HTTP transport are injected by the host, so this
+		component depends only on cJSON and libc.
+
+if LLM_ROUTE
+
+config LLM_ROUTE_MAX_BACKENDS
+	int "Maximum number of LLM backends"
+	default 4
+	range 1 16
+
+config LLM_ROUTE_MAX_INFLIGHT
+	int "Maximum concurrent in-flight inferences"
+	default 2
+	range 1 16
+	---help---
+		Upper bound on simultaneously running llm_route_infer() worker
+		threads. llm_route_infer() returns NULL once this limit is reached.
+
+config LLM_ROUTE_WORKER_STACKSIZE
+	int "Inference worker thread stack size (bytes)"
+	default 8192
+
+config LLM_ROUTE_MAX_TOOL_CALLS
+	int "Maximum tool calls kept from one response"
+	default 4
+	range 1 16
+
+config LLM_ROUTE_MAX_RESP_SIZE
+	int "Maximum response body size (bytes)"
+	default 131072
+	---help---
+		Responses larger than this fail with "response too large".
+		Reasoning models can return tens of KB.
+
+config LLM_ROUTE_RATE_LIMIT_RETRIES
+	int "Retries on HTTP 429"
+	default 3
+
+config LLM_ROUTE_RETRY_BASE_MS
+	int "First 429 retry delay (ms), doubled per retry"
+	default 2000
+
+config LLM_ROUTE_WORKER_POOL
+	bool "Resident worker per inflight slot"
+	default n
+	---help---
+		Create LLM_ROUTE_MAX_INFLIGHT worker threads at init and reuse
+		them, instead of creating and joining a thread per inference.
+		Costs the worker stacks permanently; avoids task churn and heap
+		fragmentation on small RTOS targets.
+
+config LLM_ROUTE_MAX_SESSIONS
+	int "Conversations with per-turn routing state"
+	default 4
+	---help---
+		Each keeps the capable-tier hold and this user turn's judge
+		verdict. The least recently used one is replaced when full.
+
+config LLM_ROUTE_CONFIDENCE_PCT
+	int "Tool-signal confidence needed to switch tier alone (percent)"
+	default 50
+	range 0 100
+
+config LLM_ROUTE_CAPABLE_HOLD_TURNS
+	int "LLM calls kept on the capable tier after escalating"
+	default 2
+	range -1 64
+	---help---
+		0 disables the hold; -1 keeps the capable tier for the rest of
+		the session.
+
+config LLM_ROUTE_JUDGE_THRESHOLD_PCT
+	int "Judge p_solve below which the capable tier is used (percent)"
+	default 50
+	range 0 100
+
+config LLM_ROUTE_JUDGE_TIMEOUT_MS
+	int "Judge call timeout (ms); on expiry the default tier is used"
+	default 6000
+
+config LLM_ROUTE_TEST
+	tristate "llm_route cmocka unit test"
+	default n
+	depends on TESTING_CMOCKA
+	---help---
+		Build the cmocka_llm_route test program. Uses a mock transport,
+		so it needs no network.
+
+endif # LLM_ROUTE

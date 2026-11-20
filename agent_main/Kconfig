@@ -1,0 +1,248 @@
+#
+# Copyright (C) 2026 Xiaomi Corporation
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# For a description of the syntax of this configuration file,
+# see the file kconfig-language.txt in the NuttX tools repository.
+#
+
+config AGENT_MAIN
+	tristate "Agent main"
+	default n
+	depends on LLM_ROUTE && PROTO_ADAPTER_CLIENT && PROTO_ADAPTER_SERVER
+	select CRYPTO_MBEDTLS
+	---help---
+		On-device AI agent. LLM calls go through llm_route, MCP and A2A
+		through proto_adapter. Optional features are static plugins.
+
+if AGENT_MAIN
+
+config AGENT_MAIN_PROGNAME
+	string "Program name"
+	default "agent_main"
+
+config AGENT_MAIN_PRIORITY
+	int "Task priority"
+	default 100
+
+config AGENT_MAIN_STACKSIZE
+	int "Main stack size"
+	default 32768
+
+config AGENT_MAIN_DATA_DIR
+	string "Persistent data directory"
+	default "/data/agent_main"
+	---help---
+		Config, memory, sessions and skills.
+
+config AGENT_MAIN_NODE_ID
+	string "Device ID"
+	default "watch-01"
+	---help---
+		Identifier this device reports to peers.
+
+config AGENT_MAIN_NODE_DISPLAY_NAME
+	string "Device display name"
+	default "Smart Watch"
+
+choice
+	prompt "Shell security policy"
+	default AGENT_MAIN_SHELL_ALLOWLIST
+
+config AGENT_MAIN_SHELL_ALLOWLIST
+	bool "Allowlist mode (production)"
+	---help---
+		Only allow pre-approved safe commands. Blocks shell meta-characters
+		(pipes, redirects, etc.) and dangerous commands (rm, reboot, etc.).
+
+config AGENT_MAIN_SHELL_FULL
+	bool "Full mode (development)"
+	---help---
+		Allow most shell commands and features (pipes, redirects, etc.).
+		Only blocks critical system commands (reboot, mkfs, insmod, etc.).
+
+config AGENT_MAIN_SHELL_DENY
+	bool "Deny mode (disabled)"
+	---help---
+		Disable the run_shell tool.
+
+endchoice
+
+config AGENT_MAIN_WS
+	bool "WebSocket/HTTP server"
+	default y
+	---help---
+		Server for browser and gateway connections; also serves MCP and
+		A2A. Each client connection uses a thread.
+
+config AGENT_MAIN_WS_PORT
+	int "WebSocket/HTTP server port"
+	default 28789
+	depends on AGENT_MAIN_WS
+
+config AGENT_MAIN_A2A
+	bool "A2A server"
+	default n
+	depends on AGENT_MAIN_WS
+	---help---
+		Agent-to-Agent protocol on the server port: agent card discovery,
+		remote invocation and health check.
+
+config AGENT_MAIN_MCP
+	bool "MCP client and server"
+	default y
+	---help---
+		Model Context Protocol: call tools of remote MCP servers, and
+		expose the device tools as an MCP server.
+
+config AGENT_MAIN_MCP_MAX_SERVERS
+	int "Max MCP remote servers"
+	default 4
+	range 1 8
+	depends on AGENT_MAIN_MCP
+
+config AGENT_MAIN_MCP_MAX_TOOLS
+	int "Max MCP remote tools"
+	default 16
+	range 4 64
+	depends on AGENT_MAIN_MCP
+
+config AGENT_MAIN_WEIXIN
+	bool "WeChat channel"
+	default n
+	---help---
+		WeChat bot channel over HTTPS long polling. Costs ~45KB RAM at
+		peak.
+
+config AGENT_MAIN_DEBUG_COMMANDS
+	bool "Developer CLI commands"
+	default y
+	---help---
+		LLM backend and router setup, voice backend testing and channel
+		credential commands.
+
+config AGENT_MAIN_HEALTH_TOOLS
+	bool "Health tools"
+	default n
+	---help---
+		Register get_heartrate, get_steps and get_stress. They read the
+		device service, so the platform must provide health data.
+
+config AGENT_MAIN_CAMERA
+	bool "Camera capture tool"
+	default n
+	depends on VIDEO
+	---help---
+		camera_capture: take a photo and describe it with a vision model.
+
+config AGENT_MAIN_WIFI
+	bool "Wi-Fi connect and reconnect"
+	default n
+	---help---
+		set_wifi / wifi_reconnect commands and reconnect at startup.
+
+config AGENT_MAIN_NET_RPMSG
+	bool "RPMSG/TUN network (no Wi-Fi)"
+	default n
+	---help---
+		Network through an RPMSG usrsock or TUN device, for boards that
+		reach the internet through another core or a paired phone. Adds
+		longer timeouts, retries and resource guards.
+
+config AGENT_MAIN_TLS_CONN_POOL_SIZE
+	int "TLS connection pool size"
+	default 2
+	range 1 4
+	---help---
+		Persistent TLS connections kept for reuse; each uses ~12KB.
+
+config AGENT_MAIN_VOICE_CHANNELS
+	int "Audio capture channel count"
+	default 1
+	range 1 8
+	---help---
+		Microphone channels. Multi-channel capture is mixed down to mono
+		before speech recognition.
+
+config AGENT_MAIN_VOICE_SAMPLE_RATE
+	int "Audio capture sample rate (Hz)"
+	default 16000
+	range 8000 48000
+	---help---
+		Rates above 16 kHz are decimated to 16 kHz for speech recognition.
+
+config AGENT_MAIN_AUDIO_CAPTURE_GAIN
+	int "Audio capture gain multiplier"
+	default 6
+	range 1 128
+
+config AGENT_MAIN_AUDIO_DUMP
+	bool "Dump captured audio to /sdcard/cap_dump.pcm"
+	default n
+
+config AGENT_MAIN_NL_FAST_PATH
+	bool "Keyword fast path"
+	default n
+	---help---
+		Map common keywords (time, battery, weather, music control)
+		directly to tool calls without the LLM.
+
+config AGENT_MAIN_FAST_PATH
+	bool "Return raw output of local tools"
+	default n
+	---help---
+		Return the JSON of some local tools to the user directly instead
+		of a second LLM round that summarises it.
+
+config AGENT_MAIN_WATCH_HAL
+	bool "Watch HAL tools"
+	default y
+
+config AGENT_MAIN_WATCH_HAL_P0
+	bool "Watch HAL P0 domains"
+	default y
+	depends on AGENT_MAIN_WATCH_HAL
+
+config AGENT_MAIN_WATCH_HAL_P1
+	bool "Watch HAL P1 domains"
+	default y
+	depends on AGENT_MAIN_WATCH_HAL
+
+config AGENT_MAIN_WATCH_HAL_P2
+	bool "Watch HAL P2 domains"
+	default n
+	depends on AGENT_MAIN_WATCH_HAL
+
+config AGENT_MAIN_PLANNER_FIRST
+	bool "Planner-first routing"
+	default y
+
+config AGENT_MAIN_TIDE_DEMO
+	bool "Tide demo fast path"
+	default n
+
+config AGENT_MAIN_TIDE_DECISION_HOST
+	string "Tide decision server host"
+	default ""
+	depends on AGENT_MAIN_TIDE_DEMO
+
+config AGENT_MAIN_TIDE_NATIVE_PACKAGE
+	string "Package of the native tide app"
+	default ""
+	depends on AGENT_MAIN_TIDE_DEMO
+
+# Optional product-specific plugins kept outside this repository.
+orsource "internal/Kconfig"
+
+endif # AGENT_MAIN

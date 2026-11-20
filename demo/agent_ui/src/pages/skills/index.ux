@@ -1,0 +1,240 @@
+<!--
+  Copyright (C) 2026 Xiaomi Corporation
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="skills_page">
+    <div class="header">
+      <div class="btn_back flex_center" @click="goBack">
+        <text class="back_text">首页</text>
+      </div>
+      <text class="title">灵玑技能</text>
+    </div>
+    <div class="state flex_center" if="{{loading}}">
+      <image src="/common/images/loading_grey.png" class="loading"></image>
+      <text class="hint">{{loadingText}}</text>
+    </div>
+    <div class="state flex_center" elif="{{errorText}}">
+      <text class="hint">{{errorText}}</text>
+      <div class="btn flex_center" @click="loadList">
+        <text class="btn_text">重试</text>
+      </div>
+    </div>
+    <block else>
+      <scroll class="list" scroll-y="true" bounces="true">
+        <div class="item" for="{{skills}}" @click="toggle($idx)">
+          <div class="check flex_center {{$item.checked ? 'check_on' : ''}}">
+            <text class="check_mark" if="{{$item.checked}}">✓</text>
+          </div>
+          <div class="item_body">
+            <text class="item_name">{{$item.name}}</text>
+            <text class="item_summary">{{$item.summary}}</text>
+          </div>
+        </div>
+        <text class="hint empty" if="{{skills.length === 0}}">暂无 IoT 技能</text>
+      </scroll>
+      <div class="btn flex_center" @click="apply">
+        <text class="btn_text">启用所选</text>
+      </div>
+    </block>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import prompt from '@system.prompt'
+import watch_agent from '@system.watch_agent'
+
+function ask (query) {
+  return new Promise((resolve, reject) => {
+    watch_agent.ask({
+      query,
+      success: (res) => resolve(res && res.reply ? res.reply : ''),
+      fail: (data, code) => reject(new Error('code=' + code + ' ' + data))
+    })
+  })
+}
+
+export default {
+  private: {
+    loading: true,
+    loadingText: '正在获取技能列表...',
+    errorText: '',
+    skills: []
+  },
+  onInit () {
+    this.loadList()
+  },
+  goBack () {
+    router.back()
+  },
+  async loadList () {
+    this.loading = true
+    this.loadingText = '正在获取技能列表...'
+    this.errorText = ''
+    try {
+      const data = JSON.parse(await ask('/hub_list'))
+      if (data.error && !(data.skills || []).length) {
+        throw new Error(data.error)
+      }
+      this.skills = (data.skills || []).map((s) => ({ ...s, checked: !!s.enabled }))
+    } catch (e) {
+      console.log('[skills] list failed: ' + e.message)
+      this.errorText = '无法连接灵玑技能市场'
+    }
+    this.loading = false
+  },
+  toggle (idx) {
+    const s = this.skills[idx]
+    this.skills.splice(idx, 1, { ...s, checked: !s.checked })
+  },
+  async apply () {
+    const picked = this.skills.filter((s) => s.checked)
+    this.loading = true
+    this.loadingText = picked.length ? '正在启用技能...' : '正在关闭技能...'
+    try {
+      const arg = picked.map((s) => s.id + '@' + s.version).join(',')
+      const res = JSON.parse(await ask('/hub_enable ' + arg))
+      const failed = (res.failed || []).length
+      prompt.showToast({
+        message: failed ? failed + ' 个技能启用失败' : (picked.length ? '已启用 ' + picked.length + ' 个技能' : '已关闭全部技能'),
+        duration: 2000
+      })
+      if (!failed) {
+        router.back()
+        return
+      }
+    } catch (e) {
+      console.log('[skills] enable failed: ' + e.message)
+      prompt.showToast({ message: '启用失败，请重试', duration: 2000 })
+    }
+    this.loading = false
+  }
+}
+</script>
+
+<style>
+.skills_page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  background-color: #000000;
+  padding: 40px 50px 30px;
+}
+.flex_center {
+  justify-content: center;
+  align-items: center;
+}
+.header {
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.btn_back {
+  position: absolute;
+  left: 30px;
+  width: 90px;
+  height: 46px;
+  border-radius: 23px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.back_text {
+  font-size: 24px;
+  color: #ffffff;
+}
+.title {
+  font-size: 34px;
+  line-height: 46px;
+  color: #ffffff;
+  font-weight: 600;
+}
+.state {
+  flex: 1;
+  flex-direction: column;
+}
+.loading {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 16px;
+}
+.hint {
+  font-size: 28px;
+  line-height: 38px;
+  color: #999999;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.empty {
+  margin-top: 60px;
+}
+.list {
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+}
+.item {
+  width: 100%;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  border-radius: 24px;
+  background-color: #1f1f1f;
+  align-items: center;
+}
+.check {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border-width: 3px;
+  border-color: #777777;
+  margin-right: 18px;
+}
+.check_on {
+  border-color: #3c7cff;
+  background-color: #3c7cff;
+}
+.check_mark {
+  font-size: 28px;
+  color: #ffffff;
+}
+.item_body {
+  flex: 1;
+  flex-direction: column;
+}
+.item_name {
+  font-size: 30px;
+  line-height: 40px;
+  color: #ffffff;
+}
+.item_summary {
+  font-size: 22px;
+  line-height: 30px;
+  color: #999999;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+.btn {
+  width: 240px;
+  height: 80px;
+  border-radius: 40px;
+  background-color: #3c7cff;
+  margin-top: 12px;
+}
+.btn_text {
+  font-size: 30px;
+  color: #ffffff;
+}
+</style>

@@ -1,0 +1,75 @@
+<!--
+  Copyright (C) 2026 Xiaomi Corporation
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<template>
+  <div class="home_page">
+    <image class="logo" src="/common/images/phone_agent.png"></image>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import storage from '@system.storage'
+
+export default {
+  onInit () {
+    setTimeout(() => {
+      storage.get({
+        key: 'PRIVACY_AGREE',
+        success: (data) => {
+          console.log('storage.get storage.get ', typeof data, data)
+          if (data === '1') {
+            router.replace({ uri: '/pages/index' })
+          } else {
+            router.replace({ uri: '/pages/agreement' })
+          }
+        },
+        fail: () => {
+          router.replace({ uri: '/pages/agreement' })
+        }
+      })
+    }, 500)
+  }
+}
+</script>
+
+<style>
+.home_page {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  background-color: #000000;
+}
+.logo {
+  width: 136px;
+  height: 136px;
+  object-fit: contain;
+  /* transform-origin: 68px 68px;
+  animation-name: rotate;
+  animation-duration: 1000ms;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite; */
+}
+/* @keyframes rotate {
+   from {
+     transform: rotate(0deg);
+   }
+   to {
+     transform: rotate(360deg);
+   }
+} */
+</style>

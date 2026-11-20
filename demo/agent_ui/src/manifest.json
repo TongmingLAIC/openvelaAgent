@@ -1,0 +1,70 @@
+{
+  "package": "org.openvela.agentui",
+  "name": "灵玑演示",
+  "versionName": "1.0.7",
+  "versionCode": 8,
+  "minPlatformVersion": 1000,
+  "icon": "/common/images/phone_agent_logo.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [
+    {
+      "name": "system.router"
+    },
+    {
+      "name": "system.device"
+    },
+    {
+      "name": "system.fetch"
+    },
+    {
+      "name": "system.record"
+    },
+    {
+      "name": "system.file"
+    },
+    { 
+      "name": "system.storage"
+    },
+    { 
+      "name": "system.prompt"
+    },
+    {
+      "name": "system.brightness"
+    },
+    {
+      "name": "system.internal.messagecenter"
+    },
+    {
+      "name": "system.watch_agent"
+    }
+  ],
+  "config": {
+    "logLevel": "log",
+    "designWidth": 480
+  },
+  "router": {
+    "entry": "pages/home",
+    "pages": {
+      "pages/home": {
+        "component": "index"
+      },
+      "pages/index": {
+        "component": "index"
+      },
+      "pages/agreement": {
+        "component": "index"
+      },
+      "pages/skills": {
+        "component": "index"
+      }
+    }
+  },
+  "display": {
+    "backgroundColor": "#000000"
+  },
+  "permissions": [
+    { "name": "hapjs.permission.DEVICE_INFO" }
+  ]
+}
