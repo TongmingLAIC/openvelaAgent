@@ -1,5 +1,5 @@
 # ##############################################################################
-# frameworks/agent/llm_route/CMakeLists.txt
+# frameworks/agent/LinkeeOS/llm_route/CMakeLists.txt
 #
 # Copyright (C) 2026 Xiaomi Corporation
 #
@@ -48,7 +48,7 @@ if(NOT COMMAND nuttx_add_library)
   set(LLM_ROUTE_MAX_TOOL_CALLS 4 CACHE STRING "Tool calls per response")
   set(LLM_ROUTE_MAX_RESP_SIZE 131072 CACHE STRING "Response body cap")
   set(LLM_ROUTE_MAX_SESSIONS 4 CACHE STRING "Per-turn routing sessions")
-  set(LLM_ROUTE_AGENT_OS_DIR "${CMAKE_CURRENT_LIST_DIR}/../agent_os" CACHE
+  set(LLM_ROUTE_AGENT_OS_DIR "${CMAKE_CURRENT_LIST_DIR}/../../agent_os" CACHE
       PATH "Directory holding agent_os/include and agent_os/src")
   set(LLM_ROUTE_CJSON_DIR "" CACHE PATH
       "Directory with cJSON.h and cJSON.c (used when no cJSON target exists)")
@@ -177,7 +177,7 @@ if(CONFIG_LLM_ROUTE)
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
             ${NUTTX_APPS_DIR}/netutils/cjson/cJSON
-      ${CMAKE_CURRENT_LIST_DIR}/../agent_os/include)
+      ${CMAKE_CURRENT_LIST_DIR}/../../agent_os/include)
 
   if(CONFIG_LLM_ROUTE_TEST)
     nuttx_add_application(
@@ -191,7 +191,7 @@ if(CONFIG_LLM_ROUTE)
       ${CMAKE_CURRENT_SOURCE_DIR}/include
       ${CMAKE_CURRENT_SOURCE_DIR}/src
       ${NUTTX_APPS_DIR}/netutils/cjson/cJSON
-      ${CMAKE_CURRENT_LIST_DIR}/../agent_os/include
+      ${CMAKE_CURRENT_LIST_DIR}/../../agent_os/include
       DEPENDS
       cmocka
       agent_os

@@ -1,5 +1,5 @@
-############################################################################
-# frameworks/agent/proto_adapter/Make.defs
+# ##############################################################################
+# frameworks/agent/LinkeeOS/CMakeLists.txt
 #
 # Copyright (C) 2026 Xiaomi Corporation
 #
@@ -15,11 +15,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-############################################################################
+# ##############################################################################
 
-ifneq ($(CONFIG_PROTO_ADAPTER),)
-CONFIGURED_APPS += $(APPDIR)/frameworks/agent/proto_adapter
+nuttx_add_subdirectory()
 
-CFLAGS   += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/proto_adapter/include
-CXXFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/proto_adapter/include
-endif
+nuttx_generate_kconfig(MENUDESC "LinkeeOS")

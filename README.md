@@ -8,8 +8,8 @@ components.
 | Directory | Contents |
 |---|---|
 | `agent_os/` | OS abstraction (POSIX, FreeRTOS) used by the components |
-| `llm_route/` | OpenAI-compatible LLM client with per-turn routing and failover |
-| `proto_adapter/` | MCP and A2A client and server |
+| `LinkeeOS/llm_route/` | OpenAI-compatible LLM client with per-turn routing and failover |
+| `LinkeeOS/proto_adapter/` | MCP and A2A client and server |
 | `agent_main/` | The agent: loop, tools, skills, channels, platform plugins |
 | `demo/agent_ui/` | Watch quick app front end (reference) |
 
@@ -34,7 +34,7 @@ AGENT_DEVICE_MOCK=1 build/agent_main
 Component tests:
 
 ```
-cmake -S llm_route -B build/llm_route -DLLM_ROUTE_BUILD_TESTS=ON \
+cmake -S LinkeeOS/llm_route -B build/llm_route -DLLM_ROUTE_BUILD_TESTS=ON \
       -DLLM_ROUTE_CJSON_DIR=<cJSON> -DLLM_ROUTE_CMOCKA_DIR=<cmocka source>
 cmake --build build/llm_route && ctest --test-dir build/llm_route
 ```

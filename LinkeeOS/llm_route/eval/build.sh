@@ -18,14 +18,14 @@
 # Build the routing evaluation harness for the host (Linux).
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
-AGENT="$(cd "$HERE/../.." && pwd)"
+AGENT="$(cd "$HERE/../../.." && pwd)"
 ROOT="$(cd "$AGENT/../.." && pwd)"
 CJ="${CJSON_DIR:-$ROOT/apps/netutils/cjson/cJSON}"
 OUT="${1:-$HERE/build}"
 mkdir -p "$OUT"
 gcc -std=gnu11 -O1 -g -Wall -Werror -Wno-unused-parameter \
-  -I"$AGENT/llm_route/include" -I"$AGENT/agent_os/include" -I"$CJ" \
-  "$HERE/eval.c" "$AGENT"/llm_route/src/*.c \
+  -I"$AGENT/LinkeeOS/llm_route/include" -I"$AGENT/agent_os/include" -I"$CJ" \
+  "$HERE/eval.c" "$AGENT"/LinkeeOS/llm_route/src/*.c \
   "$AGENT/agent_os/src/agent_os_common.c" "$AGENT/agent_os/src/agent_os_posix.c" \
   "$CJ/cJSON.c" -lpthread -lm -o "$OUT/llm_route_eval"
 echo "$OUT/llm_route_eval"

@@ -1,5 +1,5 @@
 ############################################################################
-# frameworks/agent/proto_adapter/Makefile
+# frameworks/agent/LinkeeOS/proto_adapter/Makefile
 #
 # Copyright (C) 2026 Xiaomi Corporation
 #
@@ -19,8 +19,8 @@
 
 include $(APPDIR)/Make.defs
 
-CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/proto_adapter/include
-CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/proto_adapter/src
+CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/LinkeeOS/proto_adapter/include
+CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/LinkeeOS/proto_adapter/src
 CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/netutils/cjson/cJSON
 CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/agent_os/include
 

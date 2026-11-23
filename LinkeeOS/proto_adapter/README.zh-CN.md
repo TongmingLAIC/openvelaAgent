@@ -14,7 +14,7 @@
   并调用宿主的 `proto_server_handler_t` 完成工具调用、Agent 调用和能力列表。会话、
   任务、日志推送、资源、提示词和补全都是可选能力，只有设置了对应回调才会对外声明。
 
-依赖：C11、cJSON 和 `agent_os`（`../agent_os`）。
+依赖：C11、cJSON 和 `agent_os`（`../../agent_os`）。
 
 ## 构建
 
@@ -24,7 +24,7 @@ NuttX：打开 `CONFIG_PROTO_ADAPTER`，并按需打开 `CONFIG_PROTO_ADAPTER_CL
 独立构建（Linux、macOS、FreeRTOS）：
 
 ```
-cmake -S proto_adapter -B build -DPROTO_ADAPTER_CJSON_DIR=<cJSON 源码> \
+cmake -S LinkeeOS/proto_adapter -B build -DPROTO_ADAPTER_CJSON_DIR=<cJSON 源码> \
       -DPROTO_ADAPTER_BUILD_TESTS=ON -DPROTO_ADAPTER_CMOCKA_DIR=<cmocka 源码>
 cmake --build build && ctest --test-dir build --output-on-failure
 ```

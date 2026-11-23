@@ -30,4 +30,4 @@ pthread、信号量、时钟或 socket。
 并在头文件中补充对应的类型定义。
 
 `tests/freertos_sim/` 在 FreeRTOS POSIX 模拟器上构建两个组件及其 cmocka 测试，
-用法见 `llm_route/README.zh-CN.md`。
+用法见 `LinkeeOS/llm_route/README.zh-CN.md`。

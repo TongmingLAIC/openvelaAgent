@@ -1,5 +1,5 @@
 # ##############################################################################
-# frameworks/agent/proto_adapter/CMakeLists.txt
+# frameworks/agent/LinkeeOS/proto_adapter/CMakeLists.txt
 #
 # Copyright (C) 2026 Xiaomi Corporation
 #
@@ -44,7 +44,7 @@ if(NOT COMMAND nuttx_add_library)
   set(PROTO_ADAPTER_MAX_ENDPOINTS 8 CACHE STRING "Registered endpoints")
   set(PROTO_ADAPTER_MCP_MAX_SESSIONS 4 CACHE STRING "MCP server sessions")
   set(PROTO_ADAPTER_MCP_MAX_TASKS 4 CACHE STRING "MCP server tasks")
-  set(PROTO_ADAPTER_AGENT_OS_DIR "${CMAKE_CURRENT_LIST_DIR}/../agent_os" CACHE
+  set(PROTO_ADAPTER_AGENT_OS_DIR "${CMAKE_CURRENT_LIST_DIR}/../../agent_os" CACHE
       PATH "Directory holding agent_os/include and agent_os/src")
   set(PROTO_ADAPTER_CJSON_DIR "" CACHE PATH
       "Directory with cJSON.h and cJSON.c (used when no cJSON target exists)")
@@ -192,7 +192,7 @@ if(CONFIG_PROTO_ADAPTER)
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
             ${NUTTX_APPS_DIR}/netutils/cjson/cJSON
-      ${CMAKE_CURRENT_LIST_DIR}/../agent_os/include)
+      ${CMAKE_CURRENT_LIST_DIR}/../../agent_os/include)
 
   if(CONFIG_PROTO_ADAPTER_TEST)
     nuttx_add_application(
@@ -206,7 +206,7 @@ if(CONFIG_PROTO_ADAPTER)
       ${CMAKE_CURRENT_SOURCE_DIR}/include
       ${CMAKE_CURRENT_SOURCE_DIR}/src
       ${NUTTX_APPS_DIR}/netutils/cjson/cJSON
-      ${CMAKE_CURRENT_LIST_DIR}/../agent_os/include
+      ${CMAKE_CURRENT_LIST_DIR}/../../agent_os/include
       DEPENDS
       cmocka
       agent_os

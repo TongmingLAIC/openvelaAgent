@@ -7,8 +7,8 @@
 | 目录 | 内容 |
 |---|---|
 | `agent_os/` | 组件使用的操作系统抽象层（POSIX、FreeRTOS） |
-| `llm_route/` | 兼容 OpenAI 接口的大模型客户端，支持按轮路由和故障切换 |
-| `proto_adapter/` | MCP 与 A2A 的客户端和服务端 |
+| `LinkeeOS/llm_route/` | 兼容 OpenAI 接口的大模型客户端，支持按轮路由和故障切换 |
+| `LinkeeOS/proto_adapter/` | MCP 与 A2A 的客户端和服务端 |
 | `agent_main/` | Agent 本体：对话循环、工具、技能、通道和平台插件 |
 | `demo/agent_ui/` | 手表快应用前端（参考示例） |
 
@@ -35,7 +35,7 @@ AGENT_DEVICE_MOCK=1 build/agent_main
 组件测试：
 
 ```
-cmake -S llm_route -B build/llm_route -DLLM_ROUTE_BUILD_TESTS=ON \
+cmake -S LinkeeOS/llm_route -B build/llm_route -DLLM_ROUTE_BUILD_TESTS=ON \
       -DLLM_ROUTE_CJSON_DIR=<cJSON> -DLLM_ROUTE_CMOCKA_DIR=<cmocka 源码目录>
 cmake --build build/llm_route && ctest --test-dir build/llm_route
 ```

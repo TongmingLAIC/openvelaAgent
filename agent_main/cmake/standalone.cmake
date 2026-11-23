@@ -60,8 +60,8 @@ set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
 add_subdirectory(${AGENT_MAIN_MBEDTLS_DIR} mbedtls EXCLUDE_FROM_ALL)
 
 # proto_adapter creates pa_agent_os, which llm_route then reuses.
-add_subdirectory(${_frameworks}/proto_adapter proto_adapter)
-add_subdirectory(${_frameworks}/llm_route llm_route)
+add_subdirectory(${_frameworks}/LinkeeOS/proto_adapter proto_adapter)
+add_subdirectory(${_frameworks}/LinkeeOS/llm_route llm_route)
 
 # ── Configuration header ────────────────────────────────────────────────────
 

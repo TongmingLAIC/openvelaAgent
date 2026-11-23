@@ -1,5 +1,5 @@
 ############################################################################
-# frameworks/agent/llm_route/Makefile
+# frameworks/agent/LinkeeOS/proto_adapter/Make.defs
 #
 # Copyright (C) 2026 Xiaomi Corporation
 #
@@ -17,24 +17,9 @@
 #
 ############################################################################
 
-include $(APPDIR)/Make.defs
+ifneq ($(CONFIG_PROTO_ADAPTER),)
+CONFIGURED_APPS += $(APPDIR)/frameworks/agent/LinkeeOS/proto_adapter
 
-CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/llm_route/include
-CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/llm_route/src
-CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/netutils/cjson/cJSON
-CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/agent_os/include
-
-CSRCS += src/llm_route.c
-CSRCS += src/llm_router_core.c
-CSRCS += src/llm_parse.c
-CSRCS += src/llm_route_policy.c
-
-ifneq ($(CONFIG_LLM_ROUTE_TEST),)
-PROGNAME  = cmocka_llm_route
-PRIORITY  = SCHED_PRIORITY_DEFAULT
-STACKSIZE = 16384
-MODULE    = $(CONFIG_LLM_ROUTE_TEST)
-MAINSRC   = tests/test_llm_route.c
+CFLAGS   += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/LinkeeOS/proto_adapter/include
+CXXFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/LinkeeOS/proto_adapter/include
 endif
-
-include $(APPDIR)/Application.mk

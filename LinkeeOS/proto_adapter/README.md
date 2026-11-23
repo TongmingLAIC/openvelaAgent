@@ -16,7 +16,7 @@ MCP and A2A for embedded agents, behind one interface.
   the capability list. Sessions, tasks, logging push, resources, prompts and
   completion are optional and advertised only when their callbacks are set.
 
-Depends on: C11, cJSON, and `agent_os` (`../agent_os`).
+Depends on: C11, cJSON, and `agent_os` (`../../agent_os`).
 
 ## Build
 
@@ -27,7 +27,7 @@ cmocka suite.
 Standalone (Linux, macOS, FreeRTOS):
 
 ```
-cmake -S proto_adapter -B build -DPROTO_ADAPTER_CJSON_DIR=<cJSON sources> \
+cmake -S LinkeeOS/proto_adapter -B build -DPROTO_ADAPTER_CJSON_DIR=<cJSON sources> \
       -DPROTO_ADAPTER_BUILD_TESTS=ON -DPROTO_ADAPTER_CMOCKA_DIR=<cmocka sources>
 cmake --build build && ctest --test-dir build --output-on-failure
 ```

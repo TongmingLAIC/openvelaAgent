@@ -6,7 +6,7 @@
 组件负责构建兼容 OpenAI 接口的请求，解析响应（工具调用、XML 兜底、推理内容），
 处理图片、429 重试、故障切换，以及在高效档和强能力档之间按轮路由。
 
-依赖：C11、cJSON 和 `agent_os`（`../agent_os` 中的操作系统层）。
+依赖：C11、cJSON 和 `agent_os`（`../../agent_os` 中的操作系统层）。
 不包含 TLS、socket 和文件系统：传输由宿主通过回调提供。
 
 ## 平台
@@ -25,7 +25,7 @@
 ### Linux
 
 ```
-cmake -S frameworks/agent/llm_route -B build \
+cmake -S frameworks/agent/LinkeeOS/llm_route -B build \
       -DLLM_ROUTE_CJSON_DIR=<cJSON 源码> \
       -DLLM_ROUTE_BUILD_TESTS=ON -DLLM_ROUTE_CMOCKA_DIR=<cmocka 源码>
 cmake --build build && ctest --test-dir build --output-on-failure
@@ -42,8 +42,8 @@ cmake --build build && ctest --test-dir build --output-on-failure
 也可以把以下文件直接加入固件构建：
 
 - `agent_os/src/agent_os_common.c`、`agent_os/src/agent_os_freertos.c`
-- `llm_route/src/*.c`、cJSON
-- 定义 `AGENT_OS_FREERTOS`；包含 `agent_os/include` 和 `llm_route/include`
+- `LinkeeOS/llm_route/src/*.c`、cJSON
+- 定义 `AGENT_OS_FREERTOS`；包含 `agent_os/include` 和 `LinkeeOS/llm_route/include`
 
 FreeRTOSConfig.h 需要打开 `configUSE_MUTEXES`、`configUSE_COUNTING_SEMAPHORES`、
 `INCLUDE_vTaskDelete`、`INCLUDE_uxTaskPriorityGet`。不需要 FreeRTOS-Plus-POSIX。

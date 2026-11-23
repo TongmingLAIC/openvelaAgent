@@ -31,4 +31,4 @@ To add another RTOS, implement the functions of `agent_os.h` in a new
 `agent_os_<rtos>.c` and add the type definitions to the header.
 
 `tests/freertos_sim/` builds both components and their cmocka suites on
-the FreeRTOS POSIX simulator port; see `llm_route/README.md`.
+the FreeRTOS POSIX simulator port; see `LinkeeOS/llm_route/README.md`.

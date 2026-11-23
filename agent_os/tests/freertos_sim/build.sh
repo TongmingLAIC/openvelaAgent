@@ -53,18 +53,18 @@ for f in "$AGENT"/agent_os/src/agent_os_common.c \
          "$AGENT"/agent_os/src/agent_os_freertos.c "$CJ/cJSON.c" \
          "$HERE/main.c"; do
   o="$OUT/$(basename "$f" .c).o"; cc -c "$f" -o "$o"; objs+=("$o"); done
-for f in "$AGENT"/llm_route/src/*.c; do o="$OUT/lr_$(basename "$f" .c).o"
-  cc -I"$AGENT/llm_route/include" -I"$AGENT/llm_route/src" -c "$f" -o "$o"
+for f in "$AGENT"/LinkeeOS/llm_route/src/*.c; do o="$OUT/lr_$(basename "$f" .c).o"
+  cc -I"$AGENT/LinkeeOS/llm_route/include" -I"$AGENT/LinkeeOS/llm_route/src" -c "$f" -o "$o"
   objs+=("$o"); done
-for f in "$AGENT"/proto_adapter/src/*.c; do o="$OUT/pa_$(basename "$f" .c).o"
-  cc -I"$AGENT/proto_adapter/include" -I"$AGENT/proto_adapter/src" -c "$f" -o "$o"
+for f in "$AGENT"/LinkeeOS/proto_adapter/src/*.c; do o="$OUT/pa_$(basename "$f" .c).o"
+  cc -I"$AGENT/LinkeeOS/proto_adapter/include" -I"$AGENT/LinkeeOS/proto_adapter/src" -c "$f" -o "$o"
   objs+=("$o"); done
-cc -I"$AGENT/llm_route/include" -I"$AGENT/llm_route/src" \
-  -Dmain=llm_route_test_main -c "$AGENT/llm_route/tests/test_llm_route.c" \
+cc -I"$AGENT/LinkeeOS/llm_route/include" -I"$AGENT/LinkeeOS/llm_route/src" \
+  -Dmain=llm_route_test_main -c "$AGENT/LinkeeOS/llm_route/tests/test_llm_route.c" \
   -o "$OUT/t_llm.o"
-cc -I"$AGENT/proto_adapter/include" -I"$AGENT/proto_adapter/src" \
+cc -I"$AGENT/LinkeeOS/proto_adapter/include" -I"$AGENT/LinkeeOS/proto_adapter/src" \
   -Dmain=proto_adapter_test_main \
-  -c "$AGENT/proto_adapter/tests/test_proto_adapter.c" -o "$OUT/t_proto.o"
+  -c "$AGENT/LinkeeOS/proto_adapter/tests/test_proto_adapter.c" -o "$OUT/t_proto.o"
 gcc "${objs[@]}" "$OUT/t_llm.o" "$OUT/t_proto.o" -lpthread -o "$OUT/agent_tests"
 
 # The sim must not see pthread symbols from the components: everything

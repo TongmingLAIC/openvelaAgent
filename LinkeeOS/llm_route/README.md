@@ -8,7 +8,7 @@ parses responses (tool calls, XML fallback, reasoning), handles images,
 429 retry, failover, and per-turn routing between an efficient and a
 capable tier.
 
-Depends on: C11, cJSON, and `agent_os` (OS layer in `../agent_os`).
+Depends on: C11, cJSON, and `agent_os` (OS layer in `../../agent_os`).
 No TLS, sockets or file system: the transport is a host callback.
 
 ## Platforms
@@ -28,7 +28,7 @@ NSH command.
 ### Linux
 
 ```
-cmake -S frameworks/agent/llm_route -B build \
+cmake -S frameworks/agent/LinkeeOS/llm_route -B build \
       -DLLM_ROUTE_CJSON_DIR=<cJSON sources> \
       -DLLM_ROUTE_BUILD_TESTS=ON -DLLM_ROUTE_CMOCKA_DIR=<cmocka sources>
 cmake --build build && ctest --test-dir build --output-on-failure
@@ -45,9 +45,9 @@ Either use the standalone CMake with `-DLLM_ROUTE_OS=freertos
 FreeRTOSConfig.h>"`, or add these files to the firmware build:
 
 - `agent_os/src/agent_os_common.c`, `agent_os/src/agent_os_freertos.c`
-- `llm_route/src/*.c`, cJSON
+- `LinkeeOS/llm_route/src/*.c`, cJSON
 - define `AGENT_OS_FREERTOS`; include `agent_os/include`,
-  `llm_route/include`
+  `LinkeeOS/llm_route/include`
 
 FreeRTOSConfig.h needs `configUSE_MUTEXES`, `configUSE_COUNTING_SEMAPHORES`,
 `INCLUDE_vTaskDelete`, `INCLUDE_uxTaskPriorityGet`. No FreeRTOS-Plus-POSIX

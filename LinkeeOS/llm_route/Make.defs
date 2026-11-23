@@ -1,5 +1,5 @@
 ############################################################################
-# frameworks/agent/llm_route/Make.defs
+# frameworks/agent/LinkeeOS/llm_route/Make.defs
 #
 # Copyright (C) 2026 Xiaomi Corporation
 #
@@ -18,8 +18,8 @@
 ############################################################################
 
 ifneq ($(CONFIG_LLM_ROUTE),)
-CONFIGURED_APPS += $(APPDIR)/frameworks/agent/llm_route
+CONFIGURED_APPS += $(APPDIR)/frameworks/agent/LinkeeOS/llm_route
 
-CFLAGS   += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/llm_route/include
-CXXFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/llm_route/include
+CFLAGS   += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/LinkeeOS/llm_route/include
+CXXFLAGS += ${INCDIR_PREFIX}$(APPDIR)/frameworks/agent/LinkeeOS/llm_route/include
 endif

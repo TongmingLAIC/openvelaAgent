@@ -148,8 +148,8 @@ if(CONFIG_AGENT_MAIN)
       ${FRAMEWORKS_DIR}/system/topics/include
       ${FRAMEWORKS_DIR}/system/vibrator
       ${FRAMEWORKS_DIR}/multimedia/media/include
-      ${CMAKE_CURRENT_LIST_DIR}/../llm_route/include
-      ${CMAKE_CURRENT_LIST_DIR}/../proto_adapter/include)
+      ${CMAKE_CURRENT_LIST_DIR}/../LinkeeOS/llm_route/include
+      ${CMAKE_CURRENT_LIST_DIR}/../LinkeeOS/proto_adapter/include)
 
   # Optional product-specific plugins kept outside this repository.
   include(${CMAKE_CURRENT_LIST_DIR}/internal/internal.cmake OPTIONAL)
