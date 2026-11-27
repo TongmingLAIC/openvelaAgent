@@ -1,4 +1,4 @@
-# openvela Agent
+# openvelaAgent
 
 English | [简体中文](README.zh-CN.md)
 
@@ -52,3 +52,8 @@ ignores.
 
 Apache License 2.0, see `LICENSE`. Parts of `agent_main` are derived from
 MimiClaw under the MIT License; see `NOTICE`.
+
+openvelaAgent is an open source project of Xiaomi Corporation. It is supported
+by the "LinkeeOS" Agent Common Infrastructure Project, which is led by the
+Beijing Tongminghu Information Technology Application Innovation Center
+(TLAIC).

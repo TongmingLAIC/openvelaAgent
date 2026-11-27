@@ -1,4 +1,4 @@
-# openvela Agent
+# openvelaAgent
 
 [English](README.md) | 简体中文
 
@@ -65,3 +65,5 @@ ask 你好
 
 Apache License 2.0，见 `LICENSE`。`agent_main` 的部分代码派生自 MimiClaw
 （MIT 许可证），见 `NOTICE`。
+
+openvelaAgent 是小米公司的开源项目。该项目由北京通明湖信息技术应用创新中心（TLAIC）牵头建设的“灵玑OS”智能体共性基础设施项目提供支持。
