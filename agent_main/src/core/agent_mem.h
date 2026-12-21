@@ -44,6 +44,16 @@ typedef struct {
     size_t largest_block;
 } agent_mem_status_t;
 
+/* mallinfo() is deprecated in glibc 2.33+ in favor of mallinfo2() (same
+ * fields, size_t instead of int). NuttX only provides mallinfo(). */
+#if defined(__GLIBC__) && defined(__GLIBC_PREREQ) && __GLIBC_PREREQ(2, 33)
+typedef struct mallinfo2 agent_mallinfo_t;
+#define agent_mallinfo() mallinfo2()
+#else
+typedef struct mallinfo agent_mallinfo_t;
+#define agent_mallinfo() mallinfo()
+#endif
+
 /**
  * Query current heap memory status.
  * Uses mallinfo() when available and safe. On QEMU builds where
@@ -60,7 +70,7 @@ static inline void agent_mem_get_status(agent_mem_status_t* st)
     /* Only call mallinfo when heap debug assertions are disabled,
      * because CONFIG_DEBUG_MM enables strict node validation in
      * mm_foreach that can assert on edge cases (e.g. tmpfs-only boot) */
-    struct mallinfo mi = mallinfo();
+    agent_mallinfo_t mi = agent_mallinfo();
     if (mi.arena > 0) {
         st->total_heap = mi.arena;
         st->free_heap = mi.fordblks;

@@ -218,7 +218,7 @@ static int builtin_ps(char *output, size_t output_size)
         char path[128];
         char buf[512] = {0};
 
-        snprintf(path, sizeof(path), "/proc/%s/status", ent->d_name);
+        snprintf(path, sizeof(path), "/proc/%.64s/status", ent->d_name);
         if (read_proc_file(path, buf, sizeof(buf)) > 0) {
             /* Trim trailing newline */
             char *nl = strchr(buf, '\n');

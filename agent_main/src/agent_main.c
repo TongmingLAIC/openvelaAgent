@@ -36,6 +36,7 @@
 #include "agent_compat.h"
 #include "agent_config.h"
 
+#include "core/agent_mem.h"
 #include "core/agent_loop.h"
 #include "core/message_bus.h"
 #include "core/message_bus_tap.h"
@@ -286,9 +287,10 @@ int ai_agent_main(int argc, char* argv[])
 
     /* Memory info */
     {
-        struct mallinfo mi = mallinfo();
-        syslog(LOG_INFO, "[%s] [boot +%ldms] heap: arena=%d free=%d used=%d\n",
-            TAG, boot_ms(&t0), mi.arena, mi.fordblks, mi.uordblks);
+        agent_mallinfo_t mi = agent_mallinfo();
+        syslog(LOG_INFO, "[%s] [boot +%ldms] heap: arena=%lu free=%lu used=%lu\n",
+            TAG, boot_ms(&t0), (unsigned long)mi.arena, (unsigned long)mi.fordblks,
+            (unsigned long)mi.uordblks);
     }
 
     /* ── Phase 1: Core infrastructure ──────────────────────── */

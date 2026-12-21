@@ -1401,7 +1401,7 @@ static bool check_tool_dup(const llm_response_t* resp,
     /* Exact match (name + args) */
     char cur_sig[512];
 
-    snprintf(cur_sig, sizeof(cur_sig), "%s|%.400s",
+    snprintf(cur_sig, sizeof(cur_sig), "%.96s|%.400s",
         resp->calls[0].name,
         resp->calls[0].input ? resp->calls[0].input : "");
 
@@ -1514,7 +1514,8 @@ static char* handle_direct_answer(const char* sys_prompt, cJSON* messages,
 
     /* Without this, the call would use whatever backend the previous
      * message left applied, e.g. a capable-tier hold. */
-    char route_session[48];
+    /* channel[16] + ':' + chat_id[64] */
+    char route_session[96];
     snprintf(route_session, sizeof(route_session), "%s:%s", msg->channel,
         msg->chat_id);
     llm_route_turn_t rturn;
@@ -1633,7 +1634,7 @@ static void route_signals_update(route_signals_t* rs, cJSON* messages,
         if (o < 0 && strcmp(rs->last_fail, call->name) == 0) {
             rs->repeat++;
         } else if (o < 0) {
-            snprintf(rs->last_fail, sizeof(rs->last_fail), "%s", call->name);
+            snprintf(rs->last_fail, sizeof(rs->last_fail), "%.63s", call->name);
             rs->repeat = 1;
         } else if (o > 0) {
             rs->last_fail[0] = '\0';
@@ -1690,7 +1691,8 @@ static char* run_react_loop(const char* sys_prompt, cJSON* messages,
         complexity = llm_router_estimate_complexity(
             msg->content, strlen(msg->content));
     }
-    char route_session[48];
+    /* channel[16] + ':' + chat_id[64] */
+    char route_session[96];
     snprintf(route_session, sizeof(route_session), "%s:%s", msg->channel,
         msg->chat_id);
     route_signals_t rsig;
