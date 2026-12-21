@@ -1,0 +1,52 @@
+name: Test Linux Agent
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'agent_main/**'
+      - 'LinkeeOS/**'
+      - 'agent_os/**'
+      - '.github/workflows/linux_agent.yml'
+  pull_request:
+    paths:
+      - 'agent_main/**'
+      - 'LinkeeOS/**'
+      - 'agent_os/**'
+      - '.github/workflows/linux_agent.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: linux_agent-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CJSON_REF: v1.7.19
+  # mbedTLS >= 3.6 required by mbedtls_ssl_conf_min_tls_version
+  MBEDTLS_REF: mbedtls-3.6.4
+
+jobs:
+  build-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          git clone --depth 1 --branch "$CJSON_REF" \
+              https://github.com/DaveGamble/cJSON.git /tmp/deps/cJSON
+          git clone --depth 1 --branch "$MBEDTLS_REF" \
+              https://github.com/Mbed-TLS/mbedtls.git /tmp/deps/mbedtls
+          git -C /tmp/deps/mbedtls submodule update --init --depth 1
+      - name: Build
+        run: |
+          cmake -S agent_main -B build/am \
+                -DAGENT_MAIN_CJSON_DIR=/tmp/deps/cJSON \
+                -DAGENT_MAIN_MBEDTLS_DIR=/tmp/deps/mbedtls
+          cmake --build build/am -j"$(nproc)"
+      - name: Smoke run (mock device)
+        working-directory: build/am
+        run: |
+          printf 'help\nquit\n' | timeout 30 env AGENT_DEVICE_MOCK=1 \
+              ./agent_main 2>&1 | tee smoke.log
+          grep -q 'router_set' smoke.log   # help listing rendered
+          grep -q 'Shutdown complete' smoke.log

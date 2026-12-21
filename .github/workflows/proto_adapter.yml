@@ -1,0 +1,44 @@
+name: Test Proto Adapter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'LinkeeOS/proto_adapter/**'
+      - 'agent_os/**'
+      - '.github/workflows/proto_adapter.yml'
+  pull_request:
+    paths:
+      - 'LinkeeOS/proto_adapter/**'
+      - 'agent_os/**'
+      - '.github/workflows/proto_adapter.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: proto_adapter-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CJSON_REF: v1.7.19
+  CMOCKA_REF: cmocka-2.0.5
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          git clone --depth 1 --branch "$CJSON_REF" \
+              https://github.com/DaveGamble/cJSON.git /tmp/deps/cJSON
+          git clone --depth 1 --branch "$CMOCKA_REF" \
+              https://gitlab.com/cmocka/cmocka.git /tmp/deps/cmocka
+      - name: Build
+        run: |
+          cmake -S LinkeeOS/proto_adapter -B build/pa \
+                -DPROTO_ADAPTER_CJSON_DIR=/tmp/deps/cJSON \
+                -DPROTO_ADAPTER_BUILD_TESTS=ON \
+                -DPROTO_ADAPTER_CMOCKA_DIR=/tmp/deps/cmocka
+          cmake --build build/pa -j"$(nproc)"
+      - name: Test
+        run: ctest --test-dir build/pa --output-on-failure

@@ -1,0 +1,44 @@
+name: Test LLM Route
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'LinkeeOS/llm_route/**'
+      - 'agent_os/**'
+      - '.github/workflows/llm_route.yml'
+  pull_request:
+    paths:
+      - 'LinkeeOS/llm_route/**'
+      - 'agent_os/**'
+      - '.github/workflows/llm_route.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: llm_route-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CJSON_REF: v1.7.19
+  CMOCKA_REF: cmocka-2.0.5
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          git clone --depth 1 --branch "$CJSON_REF" \
+              https://github.com/DaveGamble/cJSON.git /tmp/deps/cJSON
+          git clone --depth 1 --branch "$CMOCKA_REF" \
+              https://gitlab.com/cmocka/cmocka.git /tmp/deps/cmocka
+      - name: Build
+        run: |
+          cmake -S LinkeeOS/llm_route -B build/lr \
+                -DLLM_ROUTE_CJSON_DIR=/tmp/deps/cJSON \
+                -DLLM_ROUTE_BUILD_TESTS=ON \
+                -DLLM_ROUTE_CMOCKA_DIR=/tmp/deps/cmocka
+          cmake --build build/lr -j"$(nproc)"
+      - name: Test
+        run: ctest --test-dir build/lr --output-on-failure
