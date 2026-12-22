@@ -18,6 +18,7 @@
 #include "tools/tool_health.h"
 #include "agent_compat.h"
 #include "agent_config.h"
+#include "core/agent_mem.h"
 
 #include <malloc.h>
 #include <string.h>
@@ -213,7 +214,7 @@ int tool_get_system_info_execute(const char *input_json, char *output,
 
     /* ── Heap memory (mallinfo) ─────────────────────── */
 
-    struct mallinfo mi = mallinfo();
+    agent_mallinfo_t mi = agent_mallinfo();
     cJSON *mem = cJSON_CreateObject();
     cJSON_AddNumberToObject(mem, "total_bytes", (double)mi.arena);
     cJSON_AddNumberToObject(mem, "used_bytes",  (double)mi.uordblks);

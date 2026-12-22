@@ -282,7 +282,7 @@ static bool handle_skills_get(int fd)
             }
 
             /* Build full path */
-            char path[256];
+            char path[384]; /* skills dir + NAME_MAX + NUL */
             snprintf(path, sizeof(path), "%s%s", AGENT_SKILLS_DIR,
                 ent->d_name);
 

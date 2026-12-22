@@ -392,7 +392,7 @@ size_t skill_loader_build_summary(char *buf, size_t size)
 #endif
 
         /* Build full path */
-        char full_path[256];
+        char full_path[384]; /* skills dir + NAME_MAX + NUL */
         snprintf(full_path, sizeof(full_path), "%s%s", AGENT_SKILLS_DIR, name);
 
         FILE *f = fopen(full_path, "r");
@@ -472,7 +472,7 @@ static uint32_t compute_skills_hash(void)
         }
 
         /* Hash file size + mtime (detects content changes) */
-        char path[256];
+        char path[384]; /* skills dir + NAME_MAX + NUL */
         snprintf(path, sizeof(path), "%s%s", AGENT_SKILLS_DIR, name);
         struct stat st;
         if (stat(path, &st) == 0) {

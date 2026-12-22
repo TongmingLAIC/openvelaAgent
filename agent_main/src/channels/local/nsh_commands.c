@@ -37,6 +37,7 @@
 #include "tools/mcp_client.h"
 #endif
 #include "core/agent_route.h"
+#include "core/agent_mem.h"
 #include "core/memory_store.h"
 #include "core/session_mgr.h"
 #include "infra/network_manager.h"
@@ -288,9 +289,10 @@ static void cmd_session_clear_all(void)
 
 static void cmd_heap_info(void)
 {
-    struct mallinfo mi = mallinfo();
-    printf("Heap: arena=%d fordblks(free)=%d uordblks(used)=%d\n",
-        mi.arena, mi.fordblks, mi.uordblks);
+    agent_mallinfo_t mi = agent_mallinfo();
+    printf("Heap: arena=%lu fordblks(free)=%lu uordblks(used)=%lu\n",
+        (unsigned long)mi.arena, (unsigned long)mi.fordblks,
+        (unsigned long)mi.uordblks);
 }
 
 static void cmd_pm_status(void)

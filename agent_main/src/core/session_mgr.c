@@ -419,7 +419,7 @@ int session_clear_all(void)
     int count = 0;
     while ((entry = readdir(dir)) != NULL) {
         if (strstr(entry->d_name, "tg_") && strstr(entry->d_name, ".jsonl")) {
-            char path[256];
+            char path[384]; /* dir + '/' + NAME_MAX + NUL */
             snprintf(path, sizeof(path), "%s/%s", AGENT_SESSION_DIR, entry->d_name);
             if (remove(path) == 0) {
                 count++;
@@ -500,7 +500,7 @@ int session_list_json(char *buf, size_t size)
             continue;
         }
 
-        char path[256];
+        char path[384]; /* dir + '/' + NAME_MAX + NUL */
         snprintf(path, sizeof(path), "%s/%s",
             AGENT_SESSION_DIR, entry->d_name);
 
