@@ -25,6 +25,7 @@ env:
   # mbedTLS >= 3.6 required by mbedtls_ssl_conf_min_tls_version
   MBEDTLS_REF: mbedtls-3.6.4
   CMOCKA_REF: cmocka-2.0.5
+  FREERTOS_REF: V11.3.3
 
 jobs:
   warnings:
@@ -73,3 +74,15 @@ jobs:
                 -DPROTO_ADAPTER_CMOCKA_DIR=/tmp/deps/cmocka \
                 -DPROTO_ADAPTER_WERROR=ON
           cmake --build build/pa -j"$(nproc)"
+      - name: proto_adapter (FreeRTOS backend)
+        run: |
+          git clone --depth 1 --branch "$FREERTOS_REF" \
+              https://github.com/FreeRTOS/FreeRTOS-Kernel.git /tmp/deps/FreeRTOS-Kernel
+          cmake -S LinkeeOS/proto_adapter -B build/pa-freertos \
+                -DCMAKE_C_COMPILER=${{ matrix.cc }} \
+                -DPROTO_ADAPTER_CJSON_DIR=/tmp/deps/cJSON \
+                -DPROTO_ADAPTER_OS=freertos \
+                -DPROTO_ADAPTER_FREERTOS_INCLUDES="/tmp/deps/FreeRTOS-Kernel/include;/tmp/deps/FreeRTOS-Kernel/portable/ThirdParty/GCC/Posix;$PWD/agent_os/tests/freertos_sim" \
+                -DPROTO_ADAPTER_EXTRA_DEFINITIONS="AGENT_OS_BSD_SOCKETS" \
+                -DPROTO_ADAPTER_WERROR=ON
+          cmake --build build/pa-freertos -j"$(nproc)"
