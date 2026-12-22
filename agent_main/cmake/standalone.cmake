@@ -172,7 +172,8 @@ add_executable(agent_main ${_srcs})
 target_include_directories(agent_main PRIVATE ${_cfg_dir} ${_agent_dir}/include
                                               ${_agent_dir}/src)
 target_compile_options(agent_main PRIVATE -include ${_cfg_file} -Wall
-                                          -Wno-unused-function)
+                                          -Wextra -Wno-unused-parameter
+                                          -Wshadow -Wno-unused-function)
 target_compile_definitions(agent_main PRIVATE _GNU_SOURCE)
 target_link_libraries(agent_main PRIVATE llm_route proto_adapter cjson mbedtls
                                          Threads::Threads m)
