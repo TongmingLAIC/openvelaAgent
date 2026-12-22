@@ -30,7 +30,7 @@
 #   Kconfig values become cache variables of the same name without the
 #   CONFIG_ prefix (LLM_ROUTE_MAX_INFLIGHT, LLM_ROUTE_WORKER_POOL, ...).
 
-if(NOT COMMAND nuttx_add_library)
+if(NOT COMMAND nuttx_add_library AND (CMAKE_C_COMPILER_LOADED OR CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR))
 
   if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     cmake_minimum_required(VERSION 3.16)

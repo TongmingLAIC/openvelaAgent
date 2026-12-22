@@ -248,10 +248,10 @@ int tool_get_system_info_execute(const char *input_json, char *output,
     /* ── Battery / screen / wear ────────────────────── */
 
     {
-        const agent_device_ops_t *dev = agent_device();
+        const agent_device_ops_t *adev = agent_device();
         agent_battery_t bs;
         bool flag;
-        if (dev->battery && dev->battery(&bs) == 0) {
+        if (adev->battery && adev->battery(&bs) == 0) {
             cJSON *bat = cJSON_CreateObject();
             cJSON_AddNumberToObject(bat, "level",    bs.level_pct);
             cJSON_AddBoolToObject(bat,   "charging", bs.charging);
@@ -262,13 +262,13 @@ int tool_get_system_info_execute(const char *input_json, char *output,
             cJSON_AddStringToObject(root, "battery_error",
                                     "sensor not available");
         }
-        if (dev->screen_state && dev->screen_state(&flag) == 0) {
+        if (adev->screen_state && adev->screen_state(&flag) == 0) {
             cJSON_AddBoolToObject(root, "screen_on", flag);
         } else {
             cJSON_AddStringToObject(root, "screen_error",
                                     "sensor not available");
         }
-        if (dev->wear_state && dev->wear_state(&flag) == 0) {
+        if (adev->wear_state && adev->wear_state(&flag) == 0) {
             cJSON_AddBoolToObject(root, "worn", flag);
         } else {
             cJSON_AddStringToObject(root, "wear_error",

@@ -46,7 +46,8 @@ typedef struct {
 
 /* mallinfo() is deprecated in glibc 2.33+ in favor of mallinfo2() (same
  * fields, size_t instead of int). NuttX only provides mallinfo(). */
-#if defined(__GLIBC__) && defined(__GLIBC_PREREQ) && __GLIBC_PREREQ(2, 33)
+#if defined(__GLIBC__) \
+    && (__GLIBC__ > 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 33))
 typedef struct mallinfo2 agent_mallinfo_t;
 #define agent_mallinfo() mallinfo2()
 #else
