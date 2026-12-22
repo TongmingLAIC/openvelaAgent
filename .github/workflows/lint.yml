@@ -53,7 +53,7 @@ jobs:
                 -DCMAKE_C_COMPILER=${{ matrix.cc }} \
                 -DAGENT_MAIN_CJSON_DIR=/tmp/deps/cJSON \
                 -DAGENT_MAIN_MBEDTLS_DIR=/tmp/deps/mbedtls \
-                -DCMAKE_C_FLAGS=-Werror
+                -DAGENT_MAIN_WERROR=ON
           cmake --build build/am -j"$(nproc)"
       - name: llm_route
         run: |
@@ -62,7 +62,7 @@ jobs:
                 -DLLM_ROUTE_CJSON_DIR=/tmp/deps/cJSON \
                 -DLLM_ROUTE_BUILD_TESTS=ON \
                 -DLLM_ROUTE_CMOCKA_DIR=/tmp/deps/cmocka \
-                -DCMAKE_C_FLAGS=-Werror
+                -DLLM_ROUTE_WERROR=ON
           cmake --build build/lr -j"$(nproc)"
       - name: proto_adapter
         run: |
@@ -71,5 +71,5 @@ jobs:
                 -DPROTO_ADAPTER_CJSON_DIR=/tmp/deps/cJSON \
                 -DPROTO_ADAPTER_BUILD_TESTS=ON \
                 -DPROTO_ADAPTER_CMOCKA_DIR=/tmp/deps/cmocka \
-                -DCMAKE_C_FLAGS=-Werror
+                -DPROTO_ADAPTER_WERROR=ON
           cmake --build build/pa -j"$(nproc)"
