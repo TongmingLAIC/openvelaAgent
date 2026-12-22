@@ -1,0 +1,57 @@
+name: Test Sanitize
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'LinkeeOS/llm_route/**'
+      - 'LinkeeOS/proto_adapter/**'
+      - 'agent_os/**'
+      - '.github/workflows/sanitize.yml'
+  pull_request:
+    paths:
+      - 'LinkeeOS/llm_route/**'
+      - 'LinkeeOS/proto_adapter/**'
+      - 'agent_os/**'
+      - '.github/workflows/sanitize.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sanitize-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CJSON_REF: v1.7.19
+  CMOCKA_REF: cmocka-2.0.5
+  UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+  ASAN_OPTIONS: detect_leaks=1
+
+jobs:
+  asan-ubsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          git clone --depth 1 --branch "$CJSON_REF" \
+              https://github.com/DaveGamble/cJSON.git /tmp/deps/cJSON
+          git clone --depth 1 --branch "$CMOCKA_REF" \
+              https://gitlab.com/cmocka/cmocka.git /tmp/deps/cmocka
+      - name: llm_route under ASan/UBSan
+        run: |
+          cmake -S LinkeeOS/llm_route -B build/lr-san \
+                -DLLM_ROUTE_CJSON_DIR=/tmp/deps/cJSON \
+                -DLLM_ROUTE_BUILD_TESTS=ON \
+                -DLLM_ROUTE_CMOCKA_DIR=/tmp/deps/cmocka \
+                -DLLM_ROUTE_SANITIZE=ON
+          cmake --build build/lr-san -j"$(nproc)"
+          ctest --test-dir build/lr-san --output-on-failure
+      - name: proto_adapter under ASan/UBSan
+        run: |
+          cmake -S LinkeeOS/proto_adapter -B build/pa-san \
+                -DPROTO_ADAPTER_CJSON_DIR=/tmp/deps/cJSON \
+                -DPROTO_ADAPTER_BUILD_TESTS=ON \
+                -DPROTO_ADAPTER_CMOCKA_DIR=/tmp/deps/cmocka \
+                -DPROTO_ADAPTER_SANITIZE=ON
+          cmake --build build/pa-san -j"$(nproc)"
+          ctest --test-dir build/pa-san --output-on-failure
