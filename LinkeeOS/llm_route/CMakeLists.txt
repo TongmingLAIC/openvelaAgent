@@ -40,6 +40,7 @@ if(NOT COMMAND nuttx_add_library)
   option(LLM_ROUTE_BUILD_TESTS "Build the cmocka test program" OFF)
   option(LLM_ROUTE_SANITIZE "Build with ASan and UBSan" OFF)
   option(LLM_ROUTE_WORKER_POOL "Resident worker per inflight slot" OFF)
+  option(LLM_ROUTE_WERROR "Treat warnings as errors in project targets" OFF)
   set(LLM_ROUTE_OS "posix" CACHE STRING
       "OS abstraction backend: posix | freertos")
   set(LLM_ROUTE_MAX_BACKENDS 4 CACHE STRING "Backend slots")
@@ -122,8 +123,15 @@ if(NOT COMMAND nuttx_add_library)
     target_compile_definitions(llm_route PUBLIC CONFIG_LLM_ROUTE_WORKER_POOL=1)
   endif()
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(llm_route PRIVATE -Wall -Wextra
+    target_compile_options(llm_route PRIVATE -Wall -Wextra -Wshadow
                            -Wno-unused-parameter -Wno-sign-compare)
+  endif()
+  if(LLM_ROUTE_WERROR)
+    # Project targets only; keeps third-party trees (cJSON, cmocka) outside
+    # the gate so an upstream bump cannot break our CI.
+    foreach(_t llm_route ${_os_target})
+      target_compile_options(${_t} PRIVATE -Werror)
+    endforeach()
   endif()
 
   if(LLM_ROUTE_SANITIZE)
@@ -156,6 +164,9 @@ if(NOT COMMAND nuttx_add_library)
     add_executable(test_llm_route tests/test_llm_route.c)
     target_include_directories(test_llm_route PRIVATE src)
     target_link_libraries(test_llm_route PRIVATE llm_route ${_cmocka_target})
+    if(LLM_ROUTE_WERROR)
+      target_compile_options(test_llm_route PRIVATE -Werror)
+    endif()
     add_test(NAME llm_route COMMAND test_llm_route)
   endif()
 

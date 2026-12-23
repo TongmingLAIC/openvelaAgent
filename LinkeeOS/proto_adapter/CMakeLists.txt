@@ -39,6 +39,7 @@ if(NOT COMMAND nuttx_add_library)
   option(PROTO_ADAPTER_SERVER "Server side (be called; host injects handler)" ON)
   option(PROTO_ADAPTER_BUILD_TESTS "Build the cmocka test program" OFF)
   option(PROTO_ADAPTER_SANITIZE "Build with ASan and UBSan" OFF)
+  option(PROTO_ADAPTER_WERROR "Treat warnings as errors in project targets" OFF)
   set(PROTO_ADAPTER_OS "posix" CACHE STRING
       "OS abstraction backend: posix | freertos")
   set(PROTO_ADAPTER_MAX_ENDPOINTS 8 CACHE STRING "Registered endpoints")
@@ -129,8 +130,15 @@ if(NOT COMMAND nuttx_add_library)
     target_compile_definitions(proto_adapter PUBLIC CONFIG_PROTO_ADAPTER_SERVER=1)
   endif()
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(proto_adapter PRIVATE -Wall -Wextra
+    target_compile_options(proto_adapter PRIVATE -Wall -Wextra -Wshadow
                            -Wno-unused-parameter)
+  endif()
+  if(PROTO_ADAPTER_WERROR)
+    # Project targets only; keeps third-party trees (cJSON, cmocka) outside
+    # the gate so an upstream bump cannot break our CI.
+    foreach(_t proto_adapter pa_agent_os)
+      target_compile_options(${_t} PRIVATE -Werror)
+    endforeach()
   endif()
 
   if(PROTO_ADAPTER_SANITIZE)
@@ -163,6 +171,9 @@ if(NOT COMMAND nuttx_add_library)
     target_include_directories(test_proto_adapter PRIVATE src)
     target_link_libraries(test_proto_adapter PRIVATE proto_adapter
                           ${_cmocka_target})
+    if(PROTO_ADAPTER_WERROR)
+      target_compile_options(test_proto_adapter PRIVATE -Werror)
+    endif()
     add_test(NAME proto_adapter COMMAND test_proto_adapter)
   endif()
 

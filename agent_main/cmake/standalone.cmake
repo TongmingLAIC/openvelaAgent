@@ -37,6 +37,7 @@ option(AGENT_MAIN_WEIXIN "Weixin channel" OFF)
 option(AGENT_MAIN_HEALTH_TOOLS "Heart rate, steps and stress tools" ON)
 option(AGENT_MAIN_DEBUG_COMMANDS "Debug CLI commands" ON)
 option(AGENT_MAIN_SANITIZE "Build with ASan and UBSan" OFF)
+option(AGENT_MAIN_WERROR "Treat warnings as errors in project targets" OFF)
 # Not the device's 28789: on a host that port is often an adb forward.
 set(AGENT_MAIN_WS_PORT 38789 CACHE STRING "HTTP/WebSocket port")
 set(AGENT_MAIN_DATA_DIR "${CMAKE_BINARY_DIR}/data" CACHE PATH
@@ -60,6 +61,10 @@ set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
 add_subdirectory(${AGENT_MAIN_MBEDTLS_DIR} mbedtls EXCLUDE_FROM_ALL)
 
 # proto_adapter creates pa_agent_os, which llm_route then reuses.
+if(AGENT_MAIN_WERROR)
+  set(LLM_ROUTE_WERROR ON)
+  set(PROTO_ADAPTER_WERROR ON)
+endif()
 add_subdirectory(${_frameworks}/LinkeeOS/proto_adapter proto_adapter)
 add_subdirectory(${_frameworks}/LinkeeOS/llm_route llm_route)
 
@@ -172,7 +177,11 @@ add_executable(agent_main ${_srcs})
 target_include_directories(agent_main PRIVATE ${_cfg_dir} ${_agent_dir}/include
                                               ${_agent_dir}/src)
 target_compile_options(agent_main PRIVATE -include ${_cfg_file} -Wall
-                                          -Wno-unused-function)
+                                          -Wextra -Wno-unused-parameter
+                                          -Wshadow -Wno-unused-function)
+if(AGENT_MAIN_WERROR)
+  target_compile_options(agent_main PRIVATE -Werror)
+endif()
 target_compile_definitions(agent_main PRIVATE _GNU_SOURCE)
 target_link_libraries(agent_main PRIVATE llm_route proto_adapter cjson mbedtls
                                          Threads::Threads m)

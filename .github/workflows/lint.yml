@@ -1,0 +1,88 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'agent_main/**'
+      - 'LinkeeOS/**'
+      - 'agent_os/**'
+      - '.github/workflows/lint.yml'
+  pull_request:
+    paths:
+      - 'agent_main/**'
+      - 'LinkeeOS/**'
+      - 'agent_os/**'
+      - '.github/workflows/lint.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CJSON_REF: v1.7.19
+  # mbedTLS >= 3.6 required by mbedtls_ssl_conf_min_tls_version
+  MBEDTLS_REF: mbedtls-3.6.4
+  CMOCKA_REF: cmocka-2.0.5
+  FREERTOS_REF: V11.3.3
+
+jobs:
+  warnings:
+    # Pinned so a runner image bump cannot turn new upstream warnings into
+    # failures we do not control.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    name: warnings (${{ matrix.cc }})
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          git clone --depth 1 --branch "$CJSON_REF" \
+              https://github.com/DaveGamble/cJSON.git /tmp/deps/cJSON
+          git clone --depth 1 --branch "$MBEDTLS_REF" \
+              https://github.com/Mbed-TLS/mbedtls.git /tmp/deps/mbedtls
+          git -C /tmp/deps/mbedtls submodule update --init --depth 1
+          git clone --depth 1 --branch "$CMOCKA_REF" \
+              https://gitlab.com/cmocka/cmocka.git /tmp/deps/cmocka
+      - name: agent_main
+        run: |
+          cmake -S agent_main -B build/am \
+                -DCMAKE_C_COMPILER=${{ matrix.cc }} \
+                -DAGENT_MAIN_CJSON_DIR=/tmp/deps/cJSON \
+                -DAGENT_MAIN_MBEDTLS_DIR=/tmp/deps/mbedtls \
+                -DAGENT_MAIN_WERROR=ON
+          cmake --build build/am -j"$(nproc)"
+      - name: llm_route
+        run: |
+          cmake -S LinkeeOS/llm_route -B build/lr \
+                -DCMAKE_C_COMPILER=${{ matrix.cc }} \
+                -DLLM_ROUTE_CJSON_DIR=/tmp/deps/cJSON \
+                -DLLM_ROUTE_BUILD_TESTS=ON \
+                -DLLM_ROUTE_CMOCKA_DIR=/tmp/deps/cmocka \
+                -DLLM_ROUTE_WERROR=ON
+          cmake --build build/lr -j"$(nproc)"
+      - name: proto_adapter
+        run: |
+          cmake -S LinkeeOS/proto_adapter -B build/pa \
+                -DCMAKE_C_COMPILER=${{ matrix.cc }} \
+                -DPROTO_ADAPTER_CJSON_DIR=/tmp/deps/cJSON \
+                -DPROTO_ADAPTER_BUILD_TESTS=ON \
+                -DPROTO_ADAPTER_CMOCKA_DIR=/tmp/deps/cmocka \
+                -DPROTO_ADAPTER_WERROR=ON
+          cmake --build build/pa -j"$(nproc)"
+      - name: proto_adapter (FreeRTOS backend)
+        run: |
+          git clone --depth 1 --branch "$FREERTOS_REF" \
+              https://github.com/FreeRTOS/FreeRTOS-Kernel.git /tmp/deps/FreeRTOS-Kernel
+          cmake -S LinkeeOS/proto_adapter -B build/pa-freertos \
+                -DCMAKE_C_COMPILER=${{ matrix.cc }} \
+                -DPROTO_ADAPTER_CJSON_DIR=/tmp/deps/cJSON \
+                -DPROTO_ADAPTER_OS=freertos \
+                -DPROTO_ADAPTER_FREERTOS_INCLUDES="/tmp/deps/FreeRTOS-Kernel/include;/tmp/deps/FreeRTOS-Kernel/portable/ThirdParty/GCC/Posix;$PWD/agent_os/tests/freertos_sim" \
+                -DPROTO_ADAPTER_EXTRA_DEFINITIONS="AGENT_OS_BSD_SOCKETS" \
+                -DPROTO_ADAPTER_WERROR=ON
+          cmake --build build/pa-freertos -j"$(nproc)"
