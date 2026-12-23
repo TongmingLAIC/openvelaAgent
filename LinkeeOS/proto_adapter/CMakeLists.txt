@@ -28,7 +28,7 @@
 #           -DPROTO_ADAPTER_BUILD_TESTS=ON -DPROTO_ADAPTER_CMOCKA_DIR=/path
 #     cmake --build build && ctest --test-dir build --output-on-failure
 
-if(NOT COMMAND nuttx_add_library)
+if(NOT COMMAND nuttx_add_library AND (CMAKE_C_COMPILER_LOADED OR CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR))
 
   if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     cmake_minimum_required(VERSION 3.16)

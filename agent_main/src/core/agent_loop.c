@@ -1769,7 +1769,7 @@ static char* run_react_loop(const char* sys_prompt, cJSON* messages,
                 TAG, iteration);
             agent_trace_step(&trace, iteration, NULL, latency_ms, 0);
             llm_response_free(&resp);
-            final_text = strdup("抱歉，服务暂时不可用，请检查网络后再试。");
+            final_text = strdup("抱歉，服务暂时不可用。");
             break;
         }
 

@@ -17,7 +17,7 @@
 #
 # ##############################################################################
 
-if(NOT COMMAND nuttx_add_library)
+if(NOT COMMAND nuttx_add_library AND (CMAKE_C_COMPILER_LOADED OR CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR))
   cmake_minimum_required(VERSION 3.16)
   project(agent_main C)
   include(${CMAKE_CURRENT_LIST_DIR}/cmake/standalone.cmake)
