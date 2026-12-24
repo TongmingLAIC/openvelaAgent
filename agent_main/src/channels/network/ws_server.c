@@ -548,8 +548,10 @@ static void* accept_thread(void* arg)
     while (s_running) {
         struct pollfd pfd = { .fd = s_listen_fd, .events = POLLIN };
         int pr = poll(&pfd, 1, 500);
-        if (pr <= 0)
+        if (!s_running || pr <= 0)
             continue;
+        if (pfd.revents & (POLLNVAL | POLLERR))
+            break;
 
         struct sockaddr_in addr;
         socklen_t addr_len = sizeof(addr);
@@ -711,10 +713,8 @@ int ws_server_stop(void)
     }
 
     s_running = false;
+    pthread_join(s_accept_tid, NULL);
 
-    /* Close listen socket to unblock poll() in accept thread.
-     * Use SO_LINGER with timeout=0 to force immediate close
-     * and avoid TIME_WAIT on the listening port. */
     if (s_listen_fd >= 0) {
         struct linger lg = { .l_onoff = 1, .l_linger = 0 };
         setsockopt(s_listen_fd, SOL_SOCKET, SO_LINGER, &lg, sizeof(lg));
@@ -722,28 +722,15 @@ int ws_server_stop(void)
         s_listen_fd = -1;
     }
 
-    /* Wait for accept thread to exit (poll timeout is 500ms max) */
-    pthread_join(s_accept_tid, NULL);
-
-    /* Close all active client connections so client threads exit.
-     * Use SO_LINGER with timeout=0 to force RST (skip TIME_WAIT),
-     * so the port is immediately available for re-bind on restart. */
     pthread_mutex_lock(&s_clients_mtx);
     for (int i = 0; i < AGENT_WS_MAX_CLIENTS; i++) {
         if (s_clients[i].active) {
-            int fd = s_clients[i].fd;
             s_clients[i].active = false;
             s_clients[i].fd = -1;
-            if (fd >= 0) {
-                struct linger lg = { .l_onoff = 1, .l_linger = 0 };
-                setsockopt(fd, SOL_SOCKET, SO_LINGER, &lg, sizeof(lg));
-                close(fd);
-            }
         }
     }
     pthread_mutex_unlock(&s_clients_mtx);
 
-    /* Give client threads a moment to notice the closed fds */
     usleep(100 * 1000);
 
     syslog(LOG_INFO, "[%s] WebSocket server stopped\n", TAG);
