@@ -22,9 +22,11 @@
 ```
 just build     # 编译 goldfish-arm64-v8a-ap 固件
 just run       # 启动模拟器
+CONFIG_SKIN=xiaomi_watch_s1 just run   # 以 xiaomi_watch_s1 图形界面启动模拟器
 ```
 
 `OPENVELA_DIR` 默认是 `build/openvela`。
+`CONFIG_SKIN` 选择模拟器外框。
 
 ## 构建
 
