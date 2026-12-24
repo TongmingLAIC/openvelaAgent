@@ -23,12 +23,9 @@ and build the `agent_main` firmware with [just](https://github.com/casey/just):
 
 ```
 just build     # build the goldfish-arm64-v8a-ap firmware
-just run       # start the openvela emulator
-CONFIG_SKIN=xiaomi_watch_s1 just run   # start the openvela emulator with gui xiaomi_watch_s1
+just run       # start the openvela emulator headless
+CONFIG_WITH_WINDOW=y just run   # open the emulator window with xiaomi_watch_s1
 ```
-
-`OPENVELA_DIR` defaults to `build/openvela`.
-`CONFIG_SKIN` picks an emulator skin.
 
 ## Build
 
