@@ -18,7 +18,7 @@ configuration details.
 
 ## Quick start (openvela)
 
-This repository can bootstrap a openvela tree inside `build/openvela`
+This repository can bootstrap an openvela tree inside `build/openvela`
 and build the `agent_main` firmware with [just](https://github.com/casey/just):
 
 ```

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Build the openvela firmware for goldfish-arm64-v8a-ap.
-# OPENVELA_DIR defaults to the sibling "openvela" directory.
+# Build the openvela firmware for goldfish-arm64-v8a-ap from build/openvela.
 set -euo pipefail
 
 AGENT_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-OPENVELA_DIR="${OPENVELA_DIR:-$AGENT_REPO/build/openvela}"
+OPENVELA_DIR="$AGENT_REPO/build/openvela"
 BOARD_CONFIG="vendor/openvela/boards/vela/configs/goldfish-arm64-v8a-ap"
 
 [ -f "$OPENVELA_DIR/build.sh" ] || {

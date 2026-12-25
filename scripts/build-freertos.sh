@@ -5,8 +5,9 @@
 set -euo pipefail
 
 AGENT_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-OPENVELA_DIR="${OPENVELA_DIR:-$AGENT_REPO/build/openvela}"
-DEPS="$AGENT_REPO/build/deps"
+BUILD_DIR="$AGENT_REPO/build"
+DEPS="$BUILD_DIR/deps"
+OPENVELA_DIR="$BUILD_DIR/openvela"
 BRANCH="${BRANCH:-dev}"
 FREERTOS_REF="${FREERTOS_REF:-V11.3.3}"
 
@@ -29,9 +30,9 @@ if [ ! -d "$kernel/.git" ]; then
 fi
 
 includes="$kernel/include;$kernel/portable/ThirdParty/GCC/Posix;$AGENT_REPO/agent_os/tests/freertos_sim"
-cmake -S "$AGENT_REPO/LinkeeOS/proto_adapter" -B "$AGENT_REPO/build/pa-freertos" \
+cmake -S "$AGENT_REPO/LinkeeOS/proto_adapter" -B "$BUILD_DIR/pa-freertos" \
       -DPROTO_ADAPTER_CJSON_DIR="$cjson" \
       -DPROTO_ADAPTER_OS=freertos \
       -DPROTO_ADAPTER_FREERTOS_INCLUDES="$includes" \
       -DPROTO_ADAPTER_EXTRA_DEFINITIONS="AGENT_OS_BSD_SOCKETS" "$@"
-cmake --build "$AGENT_REPO/build/pa-freertos" -j"$(nproc)"
+cmake --build "$BUILD_DIR/pa-freertos" -j"$(nproc)"

@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Clone the openvela tree, link frameworks/agent to this repository,
-# and enable the agent in the board defconfig.
+# Clone the openvela tree into build/openvela, link frameworks/agent to this
+# repository, and enable the agent in the board defconfig.
 #
 # Environment:
-#   OPENVELA_DIR   target openvela tree (default: sibling "openvela" directory)
 #   BRANCH         openvela branch (default: dev)
 set -euo pipefail
 
 AGENT_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-OPENVELA_DIR="${OPENVELA_DIR:-$AGENT_REPO/build/openvela}"
+OPENVELA_DIR="$AGENT_REPO/build/openvela"
 BRANCH="${BRANCH:-dev}"
 BOARD_CONFIG="vendor/openvela/boards/vela/configs/goldfish-arm64-v8a-ap"
 
@@ -94,7 +93,7 @@ link="$OPENVELA_DIR/frameworks/agent"
 if [ -L "$link" ]; then
     :
 elif [ -e "$link" ]; then
-    echo "[error] $link exists and is not a symlink; remove it or use a fresh OPENVELA_DIR" >&2
+    echo "[error] $link exists and is not a symlink; remove it, or run 'just distclean' for a fresh tree" >&2
     exit 1
 fi
 rel="$(realpath --relative-to="$OPENVELA_DIR/frameworks" "$AGENT_REPO" 2>/dev/null || echo "$AGENT_REPO")"

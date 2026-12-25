@@ -4,8 +4,9 @@
 set -euo pipefail
 
 AGENT_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-OPENVELA_DIR="${OPENVELA_DIR:-$AGENT_REPO/build/openvela}"
-DEPS="$AGENT_REPO/build/deps"
+BUILD_DIR="$AGENT_REPO/build"
+DEPS="$BUILD_DIR/deps"
+OPENVELA_DIR="$BUILD_DIR/openvela"
 BRANCH="${BRANCH:-dev}"
 
 cjson="$OPENVELA_DIR/apps/netutils/cjson/cJSON"
@@ -33,7 +34,7 @@ if [ ! -f "$mbedtls/CMakeLists.txt" ]; then
     fi
 fi
 
-cmake -S "$AGENT_REPO/agent_main" -B "$AGENT_REPO/build/am" \
+cmake -S "$AGENT_REPO/agent_main" -B "$BUILD_DIR/am" \
       -DAGENT_MAIN_CJSON_DIR="$cjson" \
       -DAGENT_MAIN_MBEDTLS_DIR="$mbedtls" "$@"
-cmake --build "$AGENT_REPO/build/am" -j"$(nproc)"
+cmake --build "$BUILD_DIR/am" -j"$(nproc)"

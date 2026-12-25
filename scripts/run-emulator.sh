@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Run the goldfish emulator with the built firmware.
-# OPENVELA_DIR  defaults to the sibling "openvela" directory
+# Run the goldfish emulator with the built firmware from build/openvela.
 # WITH_WINDOW   y: open a window with the xiaomi_watch_s1 skin (466x466, round)
 #               n: run headless (-no-window) with the board default skin
 set -euo pipefail
 
 AGENT_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-OPENVELA_DIR="${OPENVELA_DIR:-$AGENT_REPO/build/openvela}"
+OPENVELA_DIR="$AGENT_REPO/build/openvela"
 OUT="cmake_out/vela_goldfish-arm64-v8a-ap"
 WITH_WINDOW="${WITH_WINDOW:-n}"
 SKINS_DIR="$OPENVELA_DIR/prebuilts/emulator/skins"
