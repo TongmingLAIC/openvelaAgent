@@ -1,0 +1,4 @@
+# Code owners for this repository.
+# The branch ruleset on main requires code-owner approval before merging,
+# so changes from other contributors go through a reviewed pull request.
+* @near500
