@@ -16,6 +16,17 @@ components.
 Each directory has its own README (English and Chinese) with build and
 configuration details.
 
+## Quick start (openvela)
+
+This repository can bootstrap an openvela tree inside `build/openvela`
+and build the `agent_main` firmware with [just](https://github.com/casey/just):
+
+```
+just build     # build the goldfish-arm64-v8a-ap firmware
+just run       # start the openvela emulator headless
+CONFIG_WINDOW=y just run   # open the emulator window with xiaomi_watch_s1
+```
+
 ## Build
 
 In an openvela tree, place this directory at `frameworks/agent` and enable
