@@ -22,7 +22,7 @@
 ```
 just build     # 编译 goldfish-arm64-v8a-ap 固件
 just run       # 无窗口启动模拟器
-CONFIG_WITH_WINDOW=y just run   # 带窗口启动，UI 为 xiaomi_watch_s1 手表
+CONFIG_WINDOW=y just run   # 带窗口启动，UI 为 xiaomi_watch_s1 手表
 ```
 
 ## 构建

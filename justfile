@@ -3,7 +3,7 @@
 set shell := ["bash", "-cu"]
 
 os := env("CONFIG_OS", "openvela")
-with_window := env("CONFIG_WITH_WINDOW", "n")
+window := env("CONFIG_WINDOW", "n")
 
 # 列出所有 recipe
 default:
@@ -35,7 +35,7 @@ _build-freertos:
 # 启动：openvela 模拟器 / Linux agent
 run: build
     @case "{{os}}" in \
-        openvela) WITH_WINDOW="{{with_window}}" ./scripts/run-emulator.sh ;; \
+        openvela) WINDOW="{{window}}" ./scripts/run-emulator.sh ;; \
         linux) cd build/am && AGENT_DEVICE_MOCK=1 ./agent_main ;; \
         freertos) echo "FreeRTOS target is build-only" >&2; \
                   echo "see agent_os/tests/freertos_sim" >&2; exit 1 ;; \
