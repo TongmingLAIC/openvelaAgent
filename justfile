@@ -2,7 +2,7 @@
 # Run `just` to list recipes, or `just <recipe>` to run one.
 set shell := ["bash", "-cu"]
 
-os := env("TARGET_OS", "openvela")
+os := env("CONFIG_OS", "openvela")
 with_window := env("CONFIG_WITH_WINDOW", "n")
 
 openvela_dir := env("OPENVELA_DIR", justfile_directory() / "build" / "openvela")
@@ -15,13 +15,13 @@ default:
 setup:
     @OPENVELA_DIR="{{openvela_dir}}" ./scripts/setup-openvela.sh
 
-# 按 TARGET_OS 编译：openvela（默认）| linux | freertos
+# 按 CONFIG_OS 编译：openvela（默认）| linux | freertos
 build:
     @case "{{os}}" in \
         openvela) just _build-openvela ;; \
         linux) just _build-linux ;; \
         freertos) just _build-freertos ;; \
-        *) echo "unsupported TARGET_OS: {{os}}" >&2; \
+        *) echo "unsupported CONFIG_OS: {{os}}" >&2; \
            echo "expected: openvela | linux | freertos" >&2; exit 1 ;; \
     esac
 
