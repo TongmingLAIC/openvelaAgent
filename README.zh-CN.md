@@ -14,6 +14,17 @@
 
 各目录下有各自的中英文 README，说明构建和配置细节。
 
+## 快速开始（openvela）
+
+本仓库可以用 [just](https://github.com/casey/just) 在 `build/openvela` 下自动
+搭建 openvela 源码树并编译 `agent_main` 固件：
+
+```
+just build     # 编译 goldfish-arm64-v8a-ap 固件
+just run       # 无窗口启动模拟器
+CONFIG_WINDOW=y just run   # 带窗口启动，UI 为 xiaomi_watch_s1 手表
+```
+
 ## 构建
 
 在 openvela 源码树中，把本目录放到 `frameworks/agent`，然后在 menuconfig
