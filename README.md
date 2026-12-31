@@ -80,12 +80,10 @@ key = sk-...
 `scripts/gen-agent-config.py` turns it into `/data/agent_main/config/config.json`
 exactly as `router_set` would, so `agent_main` boots with a working backend
 and the chat page answers. Without the file the agent replies
-"抱歉，服务暂时不可用。". Slash commands such as `/music_state` are answered
-by the agent's skill hub (`CONFIG_AGENT_MAIN_TIDE_DEMO`) without an LLM. The
-skills page's `/hub_list` also takes that path and reaches `linkee.ac.cn`, but
-the hub currently returns a 1.9 MB `{"items": [...]}` document (1404 skills)
-while `skill_hub.c` parses a plain array into a 320 KB buffer, so the page
-shows "hub unreachable" until that client is updated (tag filter or paging).
+"抱歉，服务暂时不可用。". Slash commands such as `/music_state` and the
+skills page's `/hub_list` are answered by the agent's skill hub
+(`CONFIG_AGENT_MAIN_TIDE_DEMO`) without an LLM; `/hub_list` asks
+`linkee.ac.cn` for the skills tagged `IoT` and needs network access.
 
 Speech recognition needs the agent's ASR backend to be configured; otherwise
 the voice button ends on the "recognition failed" screen.

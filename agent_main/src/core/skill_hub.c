@@ -39,13 +39,17 @@
 
 #define HUB_HOST "linkee.ac.cn"
 #define HUB_PORT "443"
-#define HUB_TAG "iot"
+/* The hub matches tags case-sensitively in the query and stores them as "IoT";
+ * has_tag() compares case-insensitively, so cached lists with "iot" still
+ * match. */
+#define HUB_TAG "IoT"
 #define HUB_PREFIX "hub-"
 #define HUB_CACHE_DIR AGENT_DATA_DIR "/hub_cache"
 #define HUB_CACHE_LIST HUB_CACHE_DIR "/list.json"
 #define HUB_RESP_CAP (96 * 1024)
-/* The list embeds every skill's full description (~100 KB for 14 skills). */
-#define HUB_LIST_CAP (320 * 1024)
+/* Every item embeds its full i18n description (~19 KB); the unfiltered catalog
+ * is 1400+ skills (1.9 MB), the tag-filtered IoT set was 9 skills (~170 KB). */
+#define HUB_LIST_CAP (512 * 1024)
 #define HUB_RETRIES 24
 /* With a cached list, a few quick tries are enough before falling back. */
 #define HUB_RETRIES_CACHED 3
@@ -211,9 +215,15 @@ static char* hub_list(void)
     }
     size_t len = 0;
     int tries = access(HUB_CACHE_LIST, F_OK) == 0 ? HUB_RETRIES_CACHED : HUB_RETRIES;
-    int status = hub_get_n("/api/capabilities?kind=skill", buf, HUB_LIST_CAP, &len, tries);
-    cJSON* arr = status == 200 ? cJSON_Parse(buf) : NULL;
+    int status = hub_get_n("/api/capabilities?kind=skill&tag=" HUB_TAG, buf, HUB_LIST_CAP, &len, tries);
+    cJSON* root = status == 200 ? cJSON_Parse(buf) : NULL;
     free(buf);
+    /* The hub answers {"items":[...],"total":N}; older versions answered with
+     * the bare array. */
+    cJSON* arr = root;
+    if (root && !cJSON_IsArray(root)) {
+        arr = cJSON_GetObjectItem(root, "items");
+    }
 
     cJSON* list = NULL;
     bool offline = false;
@@ -246,7 +256,7 @@ static char* hub_list(void)
         free(cache);
         offline = cJSON_IsArray(list);
     }
-    cJSON_Delete(arr);
+    cJSON_Delete(root);
 
     cJSON* out = cJSON_CreateObject();
     if (!cJSON_IsArray(list)) {

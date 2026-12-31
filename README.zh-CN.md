@@ -65,10 +65,8 @@ key = sk-...
 `provider` 取 Agent `router_set` 命令支持的预置名（deepseek、kimi、qwen、glm、openai、claude、mimo、openrouter），
 `scripts/gen-agent-config.py` 按 `router_set` 的存储格式生成 `/data/agent_main/config/config.json`，
 `agent_main` 开机即可用，对话页直接有回答。没有这个文件时 Agent 回复"抱歉，服务暂时不可用。"。
-`/music_state` 这类斜杠命令由 Agent 的 skill hub（`CONFIG_AGENT_MAIN_TIDE_DEMO`）直接应答，不走大模型。
-技能页的 `/hub_list` 也走这条路径并能连上 `linkee.ac.cn`，但 hub 现在返回的是 1.9 MB 的
-`{"items": [...]}`（1404 个技能），而 `skill_hub.c` 按"纯数组 + 320 KB 缓冲"解析，所以页面会显示
-"hub unreachable"，需要更新这个客户端（按 tag 过滤或分页）才能列出技能。
+`/music_state` 这类斜杠命令和技能页的 `/hub_list` 由 Agent 的 skill hub（`CONFIG_AGENT_MAIN_TIDE_DEMO`）
+直接应答，不走大模型；`/hub_list` 向 `linkee.ac.cn` 拉取带 `IoT` 标签的技能，需要网络可达。
 
 语音识别依赖 Agent 的 ASR 后端配置，没配的话按住说话会停在"识别失败"。
 
