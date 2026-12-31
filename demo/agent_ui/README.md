@@ -23,3 +23,11 @@ npm run release    # signed package; needs sign/certificate.pem and sign/private
 
 No signing files are included. Create your own `sign/` for release builds
 and keep it out of version control.
+
+## Running on the emulator
+
+From the repository root, `CONFIG_WINDOW=y just run` builds the firmware with
+the quick app runtime, stages the `.rpk` and fonts into the emulator's
+`/data`, compiles the native features under `platform/`, and starts the app at
+boot. `platform/README.md` describes what is emulated and what is still
+missing.

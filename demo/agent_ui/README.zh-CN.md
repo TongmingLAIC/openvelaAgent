@@ -21,3 +21,9 @@ npm run release    # 签名包，需要 sign/certificate.pem 和 sign/private.pe
 ```
 
 仓库不包含签名文件。打 release 包时自行准备 `sign/` 目录，不要纳入版本管理。
+
+## 在模拟器上运行
+
+在仓库根目录执行 `CONFIG_WINDOW=y just run`，固件会带上快应用运行时，`.rpk` 和字体写进
+模拟器的 `/data`，`platform/` 下的原生 feature 一起编译，开机自动拉起应用。哪些是模拟的、
+哪些还缺，见 `platform/README.md`。
