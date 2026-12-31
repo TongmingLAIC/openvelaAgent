@@ -1,0 +1,45 @@
+/*
+ * Copyright (C) 2026 Xiaomi Corporation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Microphone capture for demo/agent_ui. Frames of raw PCM arrive through the
+// onframerecorded property while a recording started with start() is active;
+// isLastFrame marks the end. Matches the @system.record shape the demo uses.
+
+module system.record @1.0
+
+struct StartParam {
+    int duration = 0            // milliseconds, 0 = until stop()
+    string format = "pcm"
+    int sampleRate = 16000
+    int frameSize = 1920        // bytes delivered per frame
+    callback succ_cb success = null
+    callback fail_cb fail = null
+}
+
+callback succ_cb()
+callback fail_cb(string msg, int code)
+
+struct FrameData {
+    object frameBuffer         // ArrayBuffer, PCM samples
+    boolean isLastFrame
+}
+
+callback on_frame_cb(FrameData data)
+
+property on_frame_cb onframerecorded writeonly;
+
+void start(StartParam param)
+void stop()
